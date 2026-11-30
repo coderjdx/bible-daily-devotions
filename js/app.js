@@ -9,9 +9,9 @@
   // --- App State ---
   const state = {
     activeView: 'home',
-    todayDateStr: '2026-11-03', // Local time anchor
-    simulatedTodayDay: 3,        // Day 3 of November 2026
-    currentDay: 3,               // Day currently selected in devotion view
+    todayDateStr: '2026-12-01', // Local time anchor
+    simulatedTodayDay: 1,        // Active reading plan day
+    currentDay: 1,               // Day currently selected in devotion view
     activePassageIndex: 'all',
     fontSize: 'normal',          // 'small', 'normal', 'large', 'xlarge'
     fontFamily: 'serif',         // 'serif', 'sans'
@@ -34,7 +34,8 @@
     devotionTags: [],            // array of tags for active devotion
     sundayTags: [],              // array of tags for Sunday modal
     activeSundayDateStr: null,   // active date for Sunday modal
-    selectedJournalMonth: '2026-11',
+    activeMonthKey: '2026-12',
+    selectedJournalMonth: '2026-12',
     soapFormatEnabled: false,
     isCurrentDayLocked: false,
     cardGen: {
@@ -47,7 +48,7 @@
       includeReflection: false,
       includeWatermark: true
     },
-    activeSummaryMonth: '2026-11'
+    activeSummaryMonth: '2026-12'
   };
 
   // DOM Elements cache
@@ -140,6 +141,7 @@
     // Home View
     el.homeGreetingTitle = document.getElementById('home-greeting-title');
     el.homeGreetingDate = document.getElementById('home-date-str');
+    el.homeMonthLabel = document.getElementById('home-month-label');
     el.homeRolodexBox = document.getElementById('home-rolodex-box');
     el.homeRolodexText = document.getElementById('home-rolodex-text');
     el.homeRolodexRef = document.getElementById('home-rolodex-ref');
@@ -252,6 +254,10 @@
     el.calCompletedNum = document.getElementById('cal-completed-num');
     el.calRecoveredNum = document.getElementById('cal-recovered-num');
     el.calMissedNum = document.getElementById('cal-missed-num');
+    el.calendarMonthSelect = document.getElementById('calendar-month-select');
+    el.btnCalPrevMonth = document.getElementById('btn-cal-prev-month');
+    el.btnCalNextMonth = document.getElementById('btn-cal-next-month');
+    el.calDaysPlanTag = document.getElementById('cal-days-plan-tag');
 
     // Journal View
     el.journalMonthSelect = document.getElementById('journal-month-select');
@@ -394,6 +400,7 @@
     // Settings View - Preferences
     el.settingSoapToggle = document.getElementById('setting-soap-toggle');
     el.settingVersionDropdown = document.getElementById('setting-version-dropdown');
+    el.settingActiveMonth = document.getElementById('setting-active-month');
     el.settingFontFamily = document.getElementById('setting-font-family');
     el.btnSettingsThemeToggle = document.getElementById('btn-settings-theme-toggle');
     el.settingsThemeIcon = document.getElementById('settings-theme-icon');
@@ -459,21 +466,92 @@
     el.btnBannerDismiss = document.getElementById('btn-banner-dismiss');
   }
 
-  // --- Date Initialization ---
+  // --- Date & Month Initialization ---
   function initDate() {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
     const day = now.getDate();
 
-    // Anchor to active schedule (November 2026) using device's calendar day
-    if (year === 2026 && month === 11) {
-      state.simulatedTodayDay = Math.min(30, Math.max(1, day));
+    const savedMonth = window.devotionStore ? window.devotionStore.getSetting('active_month_key', null) : null;
+    let activeKey = savedMonth;
+    if (!activeKey) {
+      if (year === 2026 && month === 11) {
+        activeKey = '2026-11';
+      } else {
+        activeKey = '2026-12';
+      }
+    }
+    state.activeMonthKey = activeKey;
+    state.selectedJournalMonth = activeKey;
+    state.activeSummaryMonth = activeKey;
+
+    if (window.bibleService) {
+      window.bibleService.activeMonthKey = activeKey;
+    }
+
+    const currentRealMonthKey = `${year}-${String(month).padStart(2, '0')}`;
+    const maxDays = (activeKey === '2026-12') ? 31 : 30;
+
+    if (activeKey === currentRealMonthKey) {
+      state.simulatedTodayDay = Math.min(maxDays, Math.max(1, day));
     } else {
-      state.simulatedTodayDay = (day >= 1 && day <= 30) ? day : 3;
+      state.simulatedTodayDay = 1;
     }
     state.currentDay = state.simulatedTodayDay;
-    state.todayDateStr = `2026-11-${String(state.simulatedTodayDay).padStart(2, '0')}`;
+    state.todayDateStr = `${activeKey}-${String(state.simulatedTodayDay).padStart(2, '0')}`;
+  }
+
+  async function switchActiveMonth(monthKey, targetDay = null) {
+    if (!monthKey) return;
+    state.activeMonthKey = monthKey;
+    if (window.devotionStore) {
+      window.devotionStore.setSetting('active_month_key', monthKey);
+    }
+    if (window.bibleService) {
+      await window.bibleService.loadMonthSchedule(monthKey);
+    }
+
+    const sched = (window.bibleService && window.bibleService.schedule) || {};
+    const maxDays = sched.daysCount || (sched.days ? sched.days.length : (monthKey === '2026-12' ? 31 : 30));
+
+    const now = new Date();
+    const realMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    if (targetDay !== null) {
+      state.simulatedTodayDay = Math.min(maxDays, Math.max(1, targetDay));
+    } else if (monthKey === realMonthKey) {
+      state.simulatedTodayDay = Math.min(maxDays, Math.max(1, now.getDate()));
+    } else {
+      state.simulatedTodayDay = 1;
+    }
+
+    state.currentDay = state.simulatedTodayDay;
+    state.todayDateStr = getDayDateStr(state.simulatedTodayDay);
+
+    // Sync UI elements
+    if (el.calendarMonthSelect) el.calendarMonthSelect.value = monthKey;
+    if (el.settingActiveMonth) el.settingActiveMonth.value = monthKey;
+    if (el.journalMonthSelect) el.journalMonthSelect.value = monthKey;
+    if (el.summaryMonthSelect) el.summaryMonthSelect.value = monthKey;
+    state.selectedJournalMonth = monthKey;
+    state.activeSummaryMonth = monthKey;
+
+    const availableMonths = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
+    const currIdx = availableMonths.findIndex(m => m.key === monthKey);
+    if (el.btnCalPrevMonth) el.btnCalPrevMonth.disabled = (currIdx >= availableMonths.length - 1);
+    if (el.btnCalNextMonth) el.btnCalNextMonth.disabled = (currIdx <= 0);
+
+    // Re-render active view
+    if (state.activeView === 'home') {
+      await renderHome();
+    } else if (state.activeView === 'calendar') {
+      await renderCalendar();
+    } else if (state.activeView === 'devotion') {
+      await renderDevotion(state.currentDay);
+    } else if (state.activeView === 'journal') {
+      renderJournal();
+    }
   }
 
   // --- Theme Management ---
@@ -940,7 +1018,11 @@
 
   function checkIsSunday(dateVal) {
     if (typeof dateVal === 'number') {
-      return new Date(2026, 10, dateVal).getDay() === 0;
+      const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+      const parts = mKey.split('-');
+      const y = parseInt(parts[0], 10) || 2026;
+      const m = parseInt(parts[1], 10) || 12;
+      return new Date(y, m - 1, dateVal).getDay() === 0;
     }
     if (typeof dateVal === 'string') {
       const parts = dateVal.split('-');
@@ -1165,8 +1247,10 @@
       }
     });
     el.btnNextDay.addEventListener('click', () => {
-      // Allow user to navigate up to simulated today or review days
-      if (state.currentDay < 30) {
+      // Allow user to navigate up to total days in month
+      const sched = (window.bibleService && window.bibleService.schedule) || {};
+      const totalDays = sched.daysCount || (sched.days ? sched.days.length : 31);
+      if (state.currentDay < totalDays) {
         state.currentDay++;
         renderDevotion(state.currentDay);
       }
@@ -1295,7 +1379,7 @@
           el.highlightsColorBar.querySelectorAll('.journal-tag-pill').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           state.activeHighlightFilter = btn.dataset.highlightFilter || 'all';
-          renderJournalHighlights(state.selectedJournalMonth || '2026-11');
+          renderJournalHighlights(state.selectedJournalMonth || (window.bibleService && window.bibleService.activeMonthKey) || '2026-12');
         });
       });
     }
@@ -1413,12 +1497,12 @@
     // Monthly Summary Infographic Controls (Phase 3)
     if (el.btnOpenMonthlySummary) {
       el.btnOpenMonthlySummary.addEventListener('click', () => {
-        openMonthlySummary('2026-11');
+        openMonthlySummary(state.activeSummaryMonth || (window.bibleService && window.bibleService.activeMonthKey) || '2026-12');
       });
     }
     if (el.cardNavMonthlySummary) {
       el.cardNavMonthlySummary.addEventListener('click', () => {
-        openMonthlySummary('2026-11');
+        openMonthlySummary(state.activeSummaryMonth || (window.bibleService && window.bibleService.activeMonthKey) || '2026-12');
       });
     }
     if (el.btnCloseMonthlySummary) {
@@ -1433,6 +1517,38 @@
       el.summaryMonthSelect.addEventListener('change', (e) => {
         state.activeSummaryMonth = e.target.value;
         renderMonthlySummary(e.target.value);
+      });
+    }
+
+    // Calendar & Settings Month Switcher Controls
+    if (el.calendarMonthSelect) {
+      el.calendarMonthSelect.addEventListener('change', (e) => {
+        switchActiveMonth(e.target.value);
+      });
+    }
+    if (el.btnCalPrevMonth) {
+      el.btnCalPrevMonth.addEventListener('click', () => {
+        const availableMonths = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
+        const currKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey;
+        const currIdx = availableMonths.findIndex(m => m.key === currKey);
+        if (currIdx < availableMonths.length - 1) {
+          switchActiveMonth(availableMonths[currIdx + 1].key);
+        }
+      });
+    }
+    if (el.btnCalNextMonth) {
+      el.btnCalNextMonth.addEventListener('click', () => {
+        const availableMonths = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
+        const currKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey;
+        const currIdx = availableMonths.findIndex(m => m.key === currKey);
+        if (currIdx > 0) {
+          switchActiveMonth(availableMonths[currIdx - 1].key);
+        }
+      });
+    }
+    if (el.settingActiveMonth) {
+      el.settingActiveMonth.addEventListener('change', (e) => {
+        switchActiveMonth(e.target.value);
       });
     }
     if (el.btnSummarySaveImage) {
@@ -1677,9 +1793,12 @@
 
     if (el.btnScopeContinue) {
       el.btnScopeContinue.addEventListener('click', () => {
+        const currMonthKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
         const isCurrentMonth = el.radioScopeMonth && el.radioScopeMonth.checked;
-        const scopeMonth = isCurrentMonth ? '2026-11' : null;
-        const scopeLabel = isCurrentMonth ? 'November 2026' : 'ALL months';
+        const scopeMonth = isCurrentMonth ? currMonthKey : null;
+        const sched = (window.bibleService && window.bibleService.schedule) || {};
+        const monthTitle = sched.monthName || (currMonthKey === '2026-12' ? 'December 2026' : 'November 2026');
+        const scopeLabel = isCurrentMonth ? monthTitle : 'ALL months';
         closeScopeModal();
 
         const actionConfig = {
@@ -2165,11 +2284,21 @@
     const todayNum = state.simulatedTodayDay;
     const todaySched = window.bibleService.getDaySchedule(todayNum);
     const dateStr = getDayDateStr(todayNum);
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const parts = mKey.split('-');
+    const y = parseInt(parts[0], 10) || 2026;
+    const m = parseInt(parts[1], 10) || 12;
+    const sched = (window.bibleService && window.bibleService.schedule) || {};
+    const totalDays = sched.daysCount || (sched.days ? sched.days.length : (m === 12 ? 31 : 30));
+    const monthName = sched.monthName || (m === 12 ? 'December 2026' : 'November 2026');
 
     // Format date header
-    const dateObj = new Date(2026, 10, todayNum); // Month 10 is November (0-indexed)
+    const dateObj = new Date(y, m - 1, todayNum);
     const dateOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
     el.homeGreetingDate.textContent = dateObj.toLocaleDateString('en-US', dateOptions);
+    if (el.homeMonthLabel) {
+      el.homeMonthLabel.textContent = monthName;
+    }
 
     // Greeting according to time of day
     const hour = new Date().getHours();
@@ -2188,7 +2317,7 @@
     }
 
     if (todaySched) {
-      el.heroDayTag.textContent = `✨ Day ${todaySched.day} of 30`;
+      el.heroDayTag.textContent = `✨ Day ${todaySched.day} of ${totalDays}`;
       el.heroScriptures.textContent = todaySched.scriptures;
       el.heroTime.textContent = todaySched.time;
       el.heroPassagesCount.textContent = `${todaySched.count} Passages`;
@@ -2248,8 +2377,11 @@
     let missedThisMonth = 0;
     let recoveredCount = 0;
 
-    // Evaluate November days
-    for (let d = 1; d <= 30; d++) {
+    const sched = (window.bibleService && window.bibleService.schedule) || {};
+    const totalDays = sched.daysCount || (sched.days ? sched.days.length : 31);
+
+    // Evaluate active month days
+    for (let d = 1; d <= totalDays; d++) {
       const dStr = getDayDateStr(d);
       const c = completionsMap.get(dStr);
 
@@ -2294,8 +2426,8 @@
 
     // Render stats
     el.statStreakCount.textContent = streak;
-    el.statCompletedCount.textContent = `${completedThisMonth} / 30`;
-    const pct = Math.round((completedThisMonth / 30) * 100);
+    el.statCompletedCount.textContent = `${completedThisMonth} / ${totalDays}`;
+    const pct = Math.round((completedThisMonth / totalDays) * 100);
     el.statCompletedPct.textContent = `${pct}%`;
     el.statMissedCount.textContent = missedThisMonth;
     el.statRecoveredCount.textContent = recoveredCount;
@@ -2374,20 +2506,27 @@
 
     state.currentDay = dayNum;
     const dateStr = getDayDateStr(dayNum);
-    const dateObj = new Date(2026, 10, dayNum);
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const parts = mKey.split('-');
+    const y = parseInt(parts[0], 10) || 2026;
+    const m = parseInt(parts[1], 10) || 12;
+    const sched = (window.bibleService && window.bibleService.schedule) || {};
+    const totalDays = sched.daysCount || (sched.days ? sched.days.length : (m === 12 ? 31 : 30));
+    const monthName = sched.monthName || (m === 12 ? 'December 2026' : 'November 2026');
+    const dateObj = new Date(y, m - 1, dayNum);
     const isFuture = (dayNum > state.simulatedTodayDay);
 
     // Update Top bar
     if (isFuture) {
-      el.devotionDaySubtitle.textContent = `November 2026 • Day ${dayNum} of 30 (Preview Mode 👁️)`;
+      el.devotionDaySubtitle.textContent = `${monthName} • Day ${dayNum} of ${totalDays} (Preview Mode 👁️)`;
     } else {
-      el.devotionDaySubtitle.textContent = `November 2026 • Day ${dayNum} of 30`;
+      el.devotionDaySubtitle.textContent = `${monthName} • Day ${dayNum} of ${totalDays}`;
     }
     el.devotionDayTitle.textContent = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
     // Prev / Next button states
     el.btnPrevDay.disabled = (dayNum <= 1);
-    el.btnNextDay.disabled = (dayNum >= 30);
+    el.btnNextDay.disabled = (dayNum >= totalDays);
 
     // Render Passage Tabs
     renderPassageTabs(daySched);
@@ -3360,10 +3499,25 @@
   async function renderCalendar() {
     el.calDaysGrid.innerHTML = '';
 
-    // November 2026 starts on Sunday (day 0)
-    // 2026-11-01 is Sunday
-    const startDayOfWeek = new Date(2026, 10, 1).getDay(); // 0 = Sunday
-    const daysInMonth = 30;
+    const sched = (window.bibleService && window.bibleService.schedule) || {};
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const parts = mKey.split('-');
+    const year = parseInt(parts[0], 10) || 2026;
+    const month = parseInt(parts[1], 10) || 12;
+    const startDayOfWeek = new Date(year, month - 1, 1).getDay();
+    const daysInMonth = sched.daysCount || (sched.days ? sched.days.length : (month === 12 ? 31 : 30));
+
+    if (el.calendarMonthSelect) {
+      el.calendarMonthSelect.value = mKey;
+    }
+    if (el.calDaysPlanTag) {
+      el.calDaysPlanTag.textContent = `${daysInMonth} Days Plan`;
+    }
+
+    const availableMonths = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
+    const currIdx = availableMonths.findIndex(m => m.key === mKey);
+    if (el.btnCalPrevMonth) el.btnCalPrevMonth.disabled = (currIdx >= availableMonths.length - 1);
+    if (el.btnCalNextMonth) el.btnCalNextMonth.disabled = (currIdx <= 0);
 
     // Fill leading empty cells
     for (let i = 0; i < startDayOfWeek; i++) {
@@ -3373,7 +3527,7 @@
     }
 
     const cellMap = new Map();
-    // Render 30 days immediately (progressive rendering)
+    // Render days immediately (progressive rendering)
     for (let d = 1; d <= daysInMonth; d++) {
       const isToday = (d === state.simulatedTodayDay);
       const isFuture = (d > state.simulatedTodayDay);
@@ -3407,7 +3561,7 @@
     // Now async update with any saved completions in IndexedDB
     const allCompletions = await window.devotionStore.getAllCompletions();
     allCompletions.forEach(c => {
-      if (c.completed) {
+      if (c.completed && c.date && c.date.startsWith(mKey)) {
         const d = Number(c.date.slice(-2));
         const cell = cellMap.get(d);
         if (cell) {
@@ -3425,13 +3579,14 @@
     const allSundayServices = await window.devotionStore.getAllSundayServices();
     const sundayMap = new Map((allSundayServices || []).map(s => [s.date, s]));
     cellMap.forEach((cell, dayNum) => {
-      const dStr = `2026-11-${String(dayNum).padStart(2, '0')}`;
+      const dStr = `${mKey}-${String(dayNum).padStart(2, '0')}`;
       const sunRec = sundayMap.get(dStr);
       if (sunRec && sunRec.attended) {
         if (!cell.querySelector('.cal-church-dot')) {
           const churchDot = document.createElement('span');
           churchDot.className = 'cal-church-dot';
-          churchDot.title = `Attended Sunday Church Service on Nov ${dayNum}`;
+          const monthShort = new Date(year, month - 1, dayNum).toLocaleDateString('en-US', { month: 'short' });
+          churchDot.title = `Attended Sunday Church Service on ${monthShort} ${dayNum}`;
           churchDot.textContent = '⛪';
           cell.appendChild(churchDot);
         }
@@ -4293,7 +4448,10 @@
     pendingDeleteAction = actionType;
     if (el.scopeDeleteTitle) el.scopeDeleteTitle.textContent = title;
     if (el.scopeDeleteDesc) el.scopeDeleteDesc.textContent = desc;
-    if (el.scopeMonthName) el.scopeMonthName.textContent = 'Currently Selected Month (November 2026)';
+    const currMonthKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const sched = (window.bibleService && window.bibleService.schedule) || {};
+    const monthTitle = sched.monthName || (currMonthKey === '2026-12' ? 'December 2026' : 'November 2026');
+    if (el.scopeMonthName) el.scopeMonthName.textContent = `Currently Selected Month (${monthTitle})`;
 
     if (el.radioScopeMonth) el.radioScopeMonth.checked = true;
     if (el.scopeBoxMonth) el.scopeBoxMonth.classList.add('selected');
@@ -4350,6 +4508,9 @@
     }
     if (el.settingVersionDropdown) {
       el.settingVersionDropdown.value = window.bibleService.activeTranslation;
+    }
+    if (el.settingActiveMonth) {
+      el.settingActiveMonth.value = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
     }
     if (el.settingFontFamily) {
       el.settingFontFamily.value = state.fontFamily;
@@ -5392,7 +5553,8 @@
 
   // --- Utility Helpers ---
   function getDayDateStr(dayNum) {
-    return `2026-11-${String(dayNum).padStart(2, '0')}`;
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    return `${mKey}-${String(dayNum).padStart(2, '0')}`;
   }
 
   function escapeHtml(str) {
@@ -5406,6 +5568,7 @@
 
   // Expose for testing & deep-linking
   window.switchView = switchView;
+  window.switchActiveMonth = switchActiveMonth;
   window.openSundayModal = openSundayModal;
   window.closeSundayModal = closeSundayModal;
   window.openCardGenerator = openCardGenerator;

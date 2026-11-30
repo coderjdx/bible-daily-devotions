@@ -8,7 +8,7 @@ class BibleService {
   constructor() {
     this.apiBase = 'https://bible.helloao.org/api';
     this.scheduleRegistry = [];
-    this.activeMonthKey = window.devotionStore.getSetting('active_month_key', '2026-11');
+    this.activeMonthKey = window.devotionStore.getSetting('active_month_key', '2026-12');
     this.schedulesByMonth = new Map();
     this.schedule = null;
     this.rolodex = [];
@@ -103,9 +103,15 @@ class BibleService {
       }
     } catch (e) {
       this.scheduleRegistry = [
-        { key: '2026-11', name: 'November 2026', path: './data/schedules/2026-11.json', daysCount: 30, isDefault: true }
+        { key: '2026-12', name: 'December 2026', path: './data/schedules/2026-12.json', daysCount: 31, isDefault: true },
+        { key: '2026-11', name: 'November 2026', path: './data/schedules/2026-11.json', daysCount: 30, isDefault: false }
       ];
     }
+
+    const defaultEntry = this.scheduleRegistry.find(m => m.isDefault);
+    const fallbackDefault = defaultEntry ? defaultEntry.key : '2026-12';
+    const savedMonth = window.devotionStore.getSetting('active_month_key', fallbackDefault);
+    this.activeMonthKey = savedMonth;
 
     // 3. Load active month schedule
     await this.loadMonthSchedule(this.activeMonthKey);
@@ -165,13 +171,13 @@ class BibleService {
       console.warn(`Could not load schedule for ${monthKey}:`, e);
     }
 
-    // Fallback: load November 2026
+    // Fallback: load December 2026 or November 2026
     if (!this.schedule) {
       try {
-        const fb = await fetch('./data/schedules/2026-11.json');
+        const fb = await fetch('./data/schedules/2026-12.json');
         if (fb.ok) {
           this.schedule = await fb.json();
-          this.activeMonthKey = '2026-11';
+          this.activeMonthKey = '2026-12';
         }
       } catch (err) {}
     }

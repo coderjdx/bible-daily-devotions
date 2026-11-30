@@ -83,7 +83,7 @@
             <!-- Greeting & Date -->
             <div class="greeting-section">
               <div class="greeting-date" id="home-greeting-date">
-                <span>📅</span> <span id="home-date-str">Tuesday, November 3, 2026</span>
+                <span>📅</span> <span id="home-date-str">Tuesday, December 1, 2026</span>
               </div>
               <h1 class="greeting-title" id="home-greeting-title">Good Morning, Champion!</h1>
               <!-- Random BSB Scripture Rolodex on the Importance of God's Word -->
@@ -147,7 +147,7 @@
             <!-- Progress & Streak Dashboard (Requirement 12) -->
             <div class="section-heading">
               <span>Monthly Progress & Streaks</span>
-              <span style="font-size: 0.75rem; color: var(--accent-gold-light);">November 2026</span>
+              <span style="font-size: 0.75rem; color: var(--accent-gold-light);" id="home-month-label">December 2026</span>
             </div>
             <div class="stats-grid">
               <!-- Streak Flame Indicator -->
@@ -255,7 +255,7 @@
             <button class="day-nav-btn" id="btn-next-day" title="Next Day">›</button>
           </div>
           <div class="day-title-box">
-            <div class="day-title-sub" id="devotion-day-subtitle">November 2026 • Day 3</div>
+            <div class="day-title-sub" id="devotion-day-subtitle">December 2026 • Day 1</div>
             <div class="day-title-main" id="devotion-day-title">Tuesday, Nov 3</div>
           </div>
           <div class="devotion-text-tools">
@@ -429,8 +429,15 @@
             <!-- Calendar Header Card with stats -->
             <div class="calendar-header-card">
               <div class="cal-month-row">
-                <div class="cal-month-title">November 2026</div>
-                <span class="hero-day-tag">30 Days Plan</span>
+                <div class="cal-month-switcher">
+                  <button class="cal-month-nav-btn" id="btn-cal-prev-month" title="Previous Month" aria-label="Previous Month">◀</button>
+                  <select class="month-selector-select" id="calendar-month-select" aria-label="Select Reading Plan Month">
+                    <option value="2026-12" selected>December 2026</option>
+                    <option value="2026-11">November 2026</option>
+                  </select>
+                  <button class="cal-month-nav-btn" id="btn-cal-next-month" title="Next Month" aria-label="Next Month">▶</button>
+                </div>
+                <span class="hero-day-tag" id="cal-days-plan-tag">31 Days Plan</span>
               </div>
               <div class="cal-stats-summary">
                 <div class="cal-stat-item">
@@ -488,7 +495,8 @@
         <div class="journal-top-bar">
           <select class="month-selector-select" id="journal-month-select">
             <option value="all">All Dates / All Time</option>
-            <option value="2026-11" selected>November 2026</option>
+            <option value="2026-12" selected>December 2026</option>
+            <option value="2026-11">November 2026</option>
             <option value="2026-10">October 2026</option>
             <option value="2026-09">September 2026</option>
           </select>
@@ -674,6 +682,17 @@
             </select>
           </div>
 
+          <div class="setting-row">
+            <div class="setting-row-left">
+              <span class="setting-label">Reading Plan Month</span>
+              <span class="setting-sublabel">Select active month schedule</span>
+            </div>
+            <select class="time-input" id="setting-active-month" style="font-size: 0.85rem;">
+              <option value="2026-12" selected>December 2026 (31 Days)</option>
+              <option value="2026-11">November 2026 (30 Days)</option>
+            </select>
+          </div>
+
           <!-- SOAP Devotional Journal Format (Requirement) -->
           <div class="setting-row">
             <div class="setting-row-left">
@@ -782,7 +801,7 @@
               <span class="data-stat-lbl">Photos</span>
             </div>
             <div class="data-stat-box">
-              <span class="data-stat-val" id="stat-data-chapters">105</span>
+              <span class="data-stat-val" id="stat-data-chapters">313</span>
               <span class="data-stat-lbl">Offline Ch.</span>
             </div>
             <div class="data-stat-box">
@@ -796,7 +815,7 @@
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <div class="setting-row-left">
                 <span class="setting-label">Offline Scripture Cache</span>
-                <span class="setting-sublabel" id="offline-summary-text">105 chapters ready in offline storage</span>
+                <span class="setting-sublabel" id="offline-summary-text">313 chapters ready in offline storage</span>
               </div>
               <span class="hero-day-tag" id="offline-badge-ready" style="background: rgba(16,185,129,0.2); color:#34d399;">✓ Ready</span>
             </div>
@@ -1478,7 +1497,8 @@
           <div class="summary-month-bar">
             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);">Select Month:</span>
             <select class="month-selector-select" id="summary-month-select" style="padding: 6px 12px; font-size: 0.85rem;">
-              <option value="2026-11" selected>November 2026</option>
+              <option value="2026-12" selected>December 2026</option>
+              <option value="2026-11">November 2026</option>
               <option value="2026-10">October 2026</option>
               <option value="2026-09">September 2026</option>
             </select>

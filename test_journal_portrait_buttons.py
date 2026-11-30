@@ -62,7 +62,7 @@ def run_tests():
     info_mobile = evaluate(ws, """
     (() => {
         const topBar = document.querySelector('.journal-top-bar');
-        const select = document.querySelector('.month-selector-select');
+        const select = document.getElementById('journal-month-select');
         const toggle = document.querySelector('.journal-view-toggle');
         const tr = toggle.getBoundingClientRect();
         const btns = Array.from(document.querySelectorAll('.view-toggle-btn')).map(b => {

@@ -5,770 +5,234 @@
   "monthName": "December 2026",
   "year": 2026,
   "month": 12,
+  "daysCount": 31,
+  "totalMonthlyWordEngagement": "5h 17m 41s",
+  "monthlyAverageWordEngagement": "13m 14s",
   "days": [
     {
       "day": 1,
-      "date": "2026-12-01",
-      "scriptures": "Psalms 137, 1 John 1, Daniel 6",
-      "count": 3,
-      "time": "12m 30s",
+      "scriptures": "Psalms 136:13-26, 1 John 2:12-27, Daniel 7 ; 8:1-14",
+      "count": 4,
+      "time": "11m 34s",
       "dayOfYear": 335,
       "passages": [
         {
           "bookId": "PSA",
           "bookName": "Psalms",
+          "chapter": 136,
+          "fromVerse": 13,
+          "toVerse": 26,
+          "label": "Psalms 136:13-26",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "1JN",
+          "bookName": "1 John",
+          "chapter": 2,
+          "fromVerse": 12,
+          "toVerse": 27,
+          "label": "1 John 2:12-27",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "DAN",
+          "bookName": "Daniel",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Daniel 7",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "DAN",
+          "bookName": "Daniel",
+          "chapter": 8,
+          "fromVerse": 1,
+          "toVerse": 14,
+          "label": "Daniel 8:1-14",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-01"
+    },
+    {
+      "day": 2,
+      "scriptures": "Proverbs 29:10-18, 1 John 2:28-29 ; 3:1-10, Daniel 8:15-27 ; 9:1-19",
+      "count": 5,
+      "time": "8m 18s",
+      "dayOfYear": 336,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 29,
+          "fromVerse": 10,
+          "toVerse": 18,
+          "label": "Proverbs 29:10-18",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "1JN",
+          "bookName": "1 John",
+          "chapter": 2,
+          "fromVerse": 28,
+          "toVerse": 29,
+          "label": "1 John 2:28-29",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1JN",
+          "bookName": "1 John",
+          "chapter": 3,
+          "fromVerse": 1,
+          "toVerse": 10,
+          "label": "1 John 3:1-10",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "DAN",
+          "bookName": "Daniel",
+          "chapter": 8,
+          "fromVerse": 15,
+          "toVerse": 27,
+          "label": "Daniel 8:15-27",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "DAN",
+          "bookName": "Daniel",
+          "chapter": 9,
+          "fromVerse": 1,
+          "toVerse": 19,
+          "label": "Daniel 9:1-19",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-02"
+    },
+    {
+      "day": 3,
+      "scriptures": "Psalms 137, 1 John 3:11-24 ; 4:1-6, Daniel 9:20-27 ; 10 ; 11:1",
+      "count": 6,
+      "time": "9m 4s",
+      "dayOfYear": 337,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
           "chapter": 137,
+          "fromVerse": null,
+          "toVerse": null,
           "label": "Psalms 137",
           "section": "Wisdom"
         },
         {
           "bookId": "1JN",
           "bookName": "1 John",
-          "chapter": 1,
-          "label": "1 John 1",
+          "chapter": 3,
+          "fromVerse": 11,
+          "toVerse": 24,
+          "label": "1 John 3:11-24",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1JN",
+          "bookName": "1 John",
+          "chapter": 4,
+          "fromVerse": 1,
+          "toVerse": 6,
+          "label": "1 John 4:1-6",
           "section": "New Testament"
         },
         {
           "bookId": "DAN",
           "bookName": "Daniel",
-          "chapter": 6,
-          "label": "Daniel 6",
+          "chapter": 9,
+          "fromVerse": 20,
+          "toVerse": 27,
+          "label": "Daniel 9:20-27",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "DAN",
+          "bookName": "Daniel",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Daniel 10",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "DAN",
+          "bookName": "Daniel",
+          "chapter": 11,
+          "fromVerse": 1,
+          "toVerse": 1,
+          "label": "Daniel 11:1",
           "section": "Old Testament"
         }
-      ]
+      ],
+      "date": "2026-12-03"
     },
     {
-      "day": 2,
-      "date": "2026-12-02",
-      "scriptures": "Psalms 138, 1 John 1, Daniel 6",
+      "day": 4,
+      "scriptures": "Psalms 138, 1 John 4:7-21, Daniel 11:2-35",
       "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 336,
+      "time": "9m 17s",
+      "dayOfYear": 338,
       "passages": [
         {
           "bookId": "PSA",
           "bookName": "Psalms",
           "chapter": 138,
+          "fromVerse": null,
+          "toVerse": null,
           "label": "Psalms 138",
           "section": "Wisdom"
         },
         {
           "bookId": "1JN",
           "bookName": "1 John",
-          "chapter": 1,
-          "label": "1 John 1",
+          "chapter": 4,
+          "fromVerse": 7,
+          "toVerse": 21,
+          "label": "1 John 4:7-21",
           "section": "New Testament"
         },
         {
           "bookId": "DAN",
           "bookName": "Daniel",
-          "chapter": 6,
-          "label": "Daniel 6",
+          "chapter": 11,
+          "fromVerse": 2,
+          "toVerse": 35,
+          "label": "Daniel 11:2-35",
           "section": "Old Testament"
         }
-      ]
-    },
-    {
-      "day": 3,
-      "date": "2026-12-03",
-      "scriptures": "Psalms 139, 1 John 1, Daniel 6",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 337,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 139,
-          "label": "Psalms 139",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 1,
-          "label": "1 John 1",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 6,
-          "label": "Daniel 6",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 4,
-      "date": "2026-12-04",
-      "scriptures": "Psalms 140, 1 John 1, Daniel 6",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 338,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 140,
-          "label": "Psalms 140",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 1,
-          "label": "1 John 1",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 6,
-          "label": "Daniel 6",
-          "section": "Old Testament"
-        }
-      ]
+      ],
+      "date": "2026-12-04"
     },
     {
       "day": 5,
-      "date": "2026-12-05",
-      "scriptures": "Psalms 141, 1 John 1, Daniel 7",
-      "count": 3,
-      "time": "12m 30s",
+      "scriptures": "Psalms 139:1-10, 1 John 5, Daniel 11:36-45 ; 12",
+      "count": 4,
+      "time": "8m 23s",
       "dayOfYear": 339,
       "passages": [
         {
           "bookId": "PSA",
           "bookName": "Psalms",
-          "chapter": 141,
-          "label": "Psalms 141",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 1,
-          "label": "1 John 1",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 7,
-          "label": "Daniel 7",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 6,
-      "date": "2026-12-06",
-      "scriptures": "Psalms 142, 1 John 2, Daniel 7",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 340,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 142,
-          "label": "Psalms 142",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 2,
-          "label": "1 John 2",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 7,
-          "label": "Daniel 7",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 7,
-      "date": "2026-12-07",
-      "scriptures": "Psalms 143, 1 John 2, Daniel 7",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 341,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 143,
-          "label": "Psalms 143",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 2,
-          "label": "1 John 2",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 7,
-          "label": "Daniel 7",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 8,
-      "date": "2026-12-08",
-      "scriptures": "Psalms 144, 1 John 2, Daniel 7",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 342,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 144,
-          "label": "Psalms 144",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 2,
-          "label": "1 John 2",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 7,
-          "label": "Daniel 7",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 9,
-      "date": "2026-12-09",
-      "scriptures": "Psalms 145, 1 John 2, Daniel 7",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 343,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 145,
-          "label": "Psalms 145",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 2,
-          "label": "1 John 2",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 7,
-          "label": "Daniel 7",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 10,
-      "date": "2026-12-10",
-      "scriptures": "Psalms 146, 1 John 2, Daniel 8",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 344,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 146,
-          "label": "Psalms 146",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 2,
-          "label": "1 John 2",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 8,
-          "label": "Daniel 8",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 11,
-      "date": "2026-12-11",
-      "scriptures": "Psalms 147, 1 John 2, Daniel 8",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 345,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 147,
-          "label": "Psalms 147",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 2,
-          "label": "1 John 2",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 8,
-          "label": "Daniel 8",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 12,
-      "date": "2026-12-12",
-      "scriptures": "Psalms 148, 1 John 3, Daniel 8",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 346,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 148,
-          "label": "Psalms 148",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 3,
-          "label": "1 John 3",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 8,
-          "label": "Daniel 8",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 13,
-      "date": "2026-12-13",
-      "scriptures": "Psalms 149, 1 John 3, Daniel 8",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 347,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 149,
-          "label": "Psalms 149",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 3,
-          "label": "1 John 3",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 8,
-          "label": "Daniel 8",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 14,
-      "date": "2026-12-14",
-      "scriptures": "Psalms 150, 1 John 3, Daniel 8",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 348,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 3,
-          "label": "1 John 3",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 8,
-          "label": "Daniel 8",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 15,
-      "date": "2026-12-15",
-      "scriptures": "Psalms 150, 1 John 3, Daniel 9",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 349,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 3,
-          "label": "1 John 3",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 9,
-          "label": "Daniel 9",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 16,
-      "date": "2026-12-16",
-      "scriptures": "Psalms 150, 1 John 3, Daniel 9",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 350,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 3,
-          "label": "1 John 3",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 9,
-          "label": "Daniel 9",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 17,
-      "date": "2026-12-17",
-      "scriptures": "Psalms 150, 1 John 3, Daniel 9",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 351,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 3,
-          "label": "1 John 3",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 9,
-          "label": "Daniel 9",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 18,
-      "date": "2026-12-18",
-      "scriptures": "Psalms 150, 1 John 4, Daniel 9",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 352,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 4,
-          "label": "1 John 4",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 9,
-          "label": "Daniel 9",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 19,
-      "date": "2026-12-19",
-      "scriptures": "Psalms 150, 1 John 4, Daniel 9",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 353,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 4,
-          "label": "1 John 4",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 9,
-          "label": "Daniel 9",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 20,
-      "date": "2026-12-20",
-      "scriptures": "Psalms 150, 1 John 4, Daniel 10",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 354,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 4,
-          "label": "1 John 4",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 10,
-          "label": "Daniel 10",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 21,
-      "date": "2026-12-21",
-      "scriptures": "Psalms 150, 1 John 4, Daniel 10",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 355,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 4,
-          "label": "1 John 4",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 10,
-          "label": "Daniel 10",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 22,
-      "date": "2026-12-22",
-      "scriptures": "Psalms 150, 1 John 4, Daniel 10",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 356,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 4,
-          "label": "1 John 4",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 10,
-          "label": "Daniel 10",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 23,
-      "date": "2026-12-23",
-      "scriptures": "Psalms 150, 1 John 4, Daniel 10",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 357,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 4,
-          "label": "1 John 4",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 10,
-          "label": "Daniel 10",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 24,
-      "date": "2026-12-24",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 10",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 358,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
+          "chapter": 139,
+          "fromVerse": 1,
+          "toVerse": 10,
+          "label": "Psalms 139:1-10",
           "section": "Wisdom"
         },
         {
           "bookId": "1JN",
           "bookName": "1 John",
           "chapter": 5,
-          "label": "1 John 5",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 10,
-          "label": "Daniel 10",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 25,
-      "date": "2026-12-25",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 11",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 359,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
           "label": "1 John 5",
           "section": "New Testament"
         },
@@ -776,196 +240,1362 @@
           "bookId": "DAN",
           "bookName": "Daniel",
           "chapter": 11,
-          "label": "Daniel 11",
+          "fromVerse": 36,
+          "toVerse": 45,
+          "label": "Daniel 11:36-45",
           "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 26,
-      "date": "2026-12-26",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 11",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 360,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 5,
-          "label": "1 John 5",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 11,
-          "label": "Daniel 11",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 27,
-      "date": "2026-12-27",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 11",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 361,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 5,
-          "label": "1 John 5",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 11,
-          "label": "Daniel 11",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 28,
-      "date": "2026-12-28",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 11",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 362,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 5,
-          "label": "1 John 5",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 11,
-          "label": "Daniel 11",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 29,
-      "date": "2026-12-29",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 11",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 363,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 5,
-          "label": "1 John 5",
-          "section": "New Testament"
-        },
-        {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 11,
-          "label": "Daniel 11",
-          "section": "Old Testament"
-        }
-      ]
-    },
-    {
-      "day": 30,
-      "date": "2026-12-30",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 12",
-      "count": 3,
-      "time": "12m 30s",
-      "dayOfYear": 364,
-      "passages": [
-        {
-          "bookId": "PSA",
-          "bookName": "Psalms",
-          "chapter": 150,
-          "label": "Psalms 150",
-          "section": "Wisdom"
-        },
-        {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 5,
-          "label": "1 John 5",
-          "section": "New Testament"
         },
         {
           "bookId": "DAN",
           "bookName": "Daniel",
           "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
           "label": "Daniel 12",
           "section": "Old Testament"
         }
-      ]
+      ],
+      "date": "2026-12-05"
+    },
+    {
+      "day": 6,
+      "scriptures": "Proverbs 29:19-27, 2 John 1, Haggai 1 ; 2",
+      "count": 4,
+      "time": "9m 11s",
+      "dayOfYear": 340,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 29,
+          "fromVerse": 19,
+          "toVerse": 27,
+          "label": "Proverbs 29:19-27",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "2JN",
+          "bookName": "2 John",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 John 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "HAG",
+          "bookName": "Haggai",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Haggai 1",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "HAG",
+          "bookName": "Haggai",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Haggai 2",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-06"
+    },
+    {
+      "day": 7,
+      "scriptures": "Psalms 139:11-16, 3 John 1, Zechariah 1 ; 2 ; 3 ; 4",
+      "count": 6,
+      "time": "11m 33s",
+      "dayOfYear": 341,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 139,
+          "fromVerse": 11,
+          "toVerse": 16,
+          "label": "Psalms 139:11-16",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "3JN",
+          "bookName": "3 John",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "3 John 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 1",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 2",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 3",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 4",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-07"
+    },
+    {
+      "day": 8,
+      "scriptures": "Psalms 139:17-24, Jude 1, Zechariah 5 ; 6 ; 7 ; 8",
+      "count": 6,
+      "time": "14m 12s",
+      "dayOfYear": 342,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 139,
+          "fromVerse": 17,
+          "toVerse": 24,
+          "label": "Psalms 139:17-24",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "JUD",
+          "bookName": "Jude",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Jude 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 5",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 6",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 7",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 8",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-08"
+    },
+    {
+      "day": 9,
+      "scriptures": "Psalms 140:1-5, Revelation 1, Zechariah 9 ; 10 ; 11",
+      "count": 5,
+      "time": "12m 7s",
+      "dayOfYear": 343,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 140,
+          "fromVerse": 1,
+          "toVerse": 5,
+          "label": "Psalms 140:1-5",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 9,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 9",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 10",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 11,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 11",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-09"
+    },
+    {
+      "day": 10,
+      "scriptures": "Proverbs 30:1-10, Revelation 2:1-17, Zechariah 12 ; 13 ; 14",
+      "count": 5,
+      "time": "12m 26s",
+      "dayOfYear": 344,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 30,
+          "fromVerse": 1,
+          "toVerse": 10,
+          "label": "Proverbs 30:1-10",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 2,
+          "fromVerse": 1,
+          "toVerse": 17,
+          "label": "Revelation 2:1-17",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 12",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 13,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 13",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "ZEC",
+          "bookName": "Zechariah",
+          "chapter": 14,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Zechariah 14",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-10"
+    },
+    {
+      "day": 11,
+      "scriptures": "Psalms 140:6-13, Revelation 2:18-29, 3:1-6, Esther 1 ; 2:1-18",
+      "count": 5,
+      "time": "11m 25s",
+      "dayOfYear": 345,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 140,
+          "fromVerse": 6,
+          "toVerse": 13,
+          "label": "Psalms 140:6-13",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 2,
+          "fromVerse": 18,
+          "toVerse": 29,
+          "label": "Revelation 2:18-29",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 3,
+          "fromVerse": 1,
+          "toVerse": 6,
+          "label": "Revelation 3:1-6",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 1",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 2,
+          "fromVerse": 1,
+          "toVerse": 18,
+          "label": "Esther 2:1-18",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-11"
+    },
+    {
+      "day": 12,
+      "scriptures": "Psalms 141, Revelation 3:7-22, Esther 2:19-23 ; 3 ; 4 ; 5",
+      "count": 6,
+      "time": "13m 48s",
+      "dayOfYear": 346,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 141,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Psalms 141",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 3,
+          "fromVerse": 7,
+          "toVerse": 22,
+          "label": "Revelation 3:7-22",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 2,
+          "fromVerse": 19,
+          "toVerse": 23,
+          "label": "Esther 2:19-23",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 3",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 4",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 5",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-12"
+    },
+    {
+      "day": 13,
+      "scriptures": "Psalms 142, Revelation 4, Esther 6 ; 7 ; 8",
+      "count": 5,
+      "time": "11m 41s",
+      "dayOfYear": 347,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 142,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Psalms 142",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 4",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 6",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 7",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 8",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-13"
+    },
+    {
+      "day": 14,
+      "scriptures": "Proverbs 30:11-23, Revelation 5, Esther 9 ; 10",
+      "count": 4,
+      "time": "10m 26s",
+      "dayOfYear": 348,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 30,
+          "fromVerse": 11,
+          "toVerse": 23,
+          "label": "Proverbs 30:11-23",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 5",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 9,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 9",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EST",
+          "bookName": "Esther",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Esther 10",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-14"
+    },
+    {
+      "day": 15,
+      "scriptures": "Psalms 143, Revelation 6, Malachi 1 ; 2:1-16",
+      "count": 4,
+      "time": "10m 28s",
+      "dayOfYear": 349,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 143,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Psalms 143",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 6",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "MAL",
+          "bookName": "Malachi",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Malachi 1",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "MAL",
+          "bookName": "Malachi",
+          "chapter": 2,
+          "fromVerse": 1,
+          "toVerse": 16,
+          "label": "Malachi 2:1-16",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-15"
+    },
+    {
+      "day": 16,
+      "scriptures": "Psalms 144:1-8, Revelation 7, Malachi 2:17 ; 3 ; 4",
+      "count": 5,
+      "time": "8m 23s",
+      "dayOfYear": 350,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 144,
+          "fromVerse": 1,
+          "toVerse": 8,
+          "label": "Psalms 144:1-8",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 7",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "MAL",
+          "bookName": "Malachi",
+          "chapter": 2,
+          "fromVerse": 17,
+          "toVerse": 17,
+          "label": "Malachi 2:17",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "MAL",
+          "bookName": "Malachi",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Malachi 3",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "MAL",
+          "bookName": "Malachi",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Malachi 4",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-16"
+    },
+    {
+      "day": 17,
+      "scriptures": "Psalms 144:9-15, Revelation 8 ; 9:1-12, Ezra 1 ; 2:1-67",
+      "count": 5,
+      "time": "11m 55s",
+      "dayOfYear": 351,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 144,
+          "fromVerse": 9,
+          "toVerse": 15,
+          "label": "Psalms 144:9-15",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 8",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 9,
+          "fromVerse": 1,
+          "toVerse": 12,
+          "label": "Revelation 9:1-12",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Ezra 1",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 2,
+          "fromVerse": 1,
+          "toVerse": 67,
+          "label": "Ezra 2:1-67",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-17"
+    },
+    {
+      "day": 18,
+      "scriptures": "Proverbs 30:24-33, Revelation 9:13-21 ; 10, Ezra 2:68-70 ; 3 ; 4:1-5",
+      "count": 6,
+      "time": "9m 10s",
+      "dayOfYear": 352,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 30,
+          "fromVerse": 24,
+          "toVerse": 33,
+          "label": "Proverbs 30:24-33",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 9,
+          "fromVerse": 13,
+          "toVerse": 21,
+          "label": "Revelation 9:13-21",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 10",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 2,
+          "fromVerse": 68,
+          "toVerse": 70,
+          "label": "Ezra 2:68-70",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Ezra 3",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 4,
+          "fromVerse": 1,
+          "toVerse": 5,
+          "label": "Ezra 4:1-5",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "day": 19,
+      "scriptures": "Psalms 145:1-7, Revelation 11, Ezra 4:6-24 ; 5",
+      "count": 4,
+      "time": "10m 39s",
+      "dayOfYear": 353,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 145,
+          "fromVerse": 1,
+          "toVerse": 7,
+          "label": "Psalms 145:1-7",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 11,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 11",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 4,
+          "fromVerse": 6,
+          "toVerse": 24,
+          "label": "Ezra 4:6-24",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Ezra 5",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-19"
+    },
+    {
+      "day": 20,
+      "scriptures": "Psalms 145:8-13, Revelation 12 ; 13:1, Ezra 6 ; 7:1-10",
+      "count": 5,
+      "time": "9m 37s",
+      "dayOfYear": 354,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 145,
+          "fromVerse": 8,
+          "toVerse": 13,
+          "label": "Psalms 145:8-13",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 12",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 13,
+          "fromVerse": 1,
+          "toVerse": 1,
+          "label": "Revelation 13:1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Ezra 6",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 7,
+          "fromVerse": 1,
+          "toVerse": 10,
+          "label": "Ezra 7:1-10",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-20"
+    },
+    {
+      "day": 21,
+      "scriptures": "Psalms 145:13-21, Revelation 13, Ezra 7:11-28 ; 8:1-14",
+      "count": 4,
+      "time": "9m 16s",
+      "dayOfYear": 355,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 145,
+          "fromVerse": 13,
+          "toVerse": 21,
+          "label": "Psalms 145:13-21",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 13,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 13",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 7,
+          "fromVerse": 11,
+          "toVerse": 28,
+          "label": "Ezra 7:11-28",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 8,
+          "fromVerse": 1,
+          "toVerse": 14,
+          "label": "Ezra 8:1-14",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-21"
+    },
+    {
+      "day": 22,
+      "scriptures": "Proverbs 31:1-9, Revelation 14:1-13, Ezra 8:15-36 ; 9",
+      "count": 4,
+      "time": "10m 40s",
+      "dayOfYear": 356,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 31,
+          "fromVerse": 1,
+          "toVerse": 9,
+          "label": "Proverbs 31:1-9",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 14,
+          "fromVerse": 1,
+          "toVerse": 13,
+          "label": "Revelation 14:1-13",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 8,
+          "fromVerse": 15,
+          "toVerse": 36,
+          "label": "Ezra 8:15-36",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 9,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Ezra 9",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-22"
+    },
+    {
+      "day": 23,
+      "scriptures": "Psalms 146, Revelation 14:14-20 ; 15, Ezra 10",
+      "count": 4,
+      "time": "10m 14s",
+      "dayOfYear": 357,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 146,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Psalms 146",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 14,
+          "fromVerse": 14,
+          "toVerse": 20,
+          "label": "Revelation 14:14-20",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 15,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 15",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "EZR",
+          "bookName": "Ezra",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Ezra 10",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-23"
+    },
+    {
+      "day": 24,
+      "scriptures": "Psalms 147:1-11, Revelation 16, Nehemiah 1 ; 2",
+      "count": 4,
+      "time": "10m 9s",
+      "dayOfYear": 358,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 147,
+          "fromVerse": 1,
+          "toVerse": 11,
+          "label": "Psalms 147:1-11",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 16,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 16",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 1",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 2",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-24"
+    },
+    {
+      "day": 25,
+      "scriptures": "Psalms 147:12-20, Revelation 17, Nehemiah 3 ; 4",
+      "count": 4,
+      "time": "13m 33s",
+      "dayOfYear": 359,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 147,
+          "fromVerse": 12,
+          "toVerse": 20,
+          "label": "Psalms 147:12-20",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 17,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 17",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 3",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 4",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-25"
+    },
+    {
+      "day": 26,
+      "scriptures": "Proverbs 31:10-20, Revelation 18:1-17, Nehemiah 5 ; 6 ; 7:1-3",
+      "count": 5,
+      "time": "11m 40s",
+      "dayOfYear": 360,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 31,
+          "fromVerse": 10,
+          "toVerse": 20,
+          "label": "Proverbs 31:10-20",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 18,
+          "fromVerse": 1,
+          "toVerse": 17,
+          "label": "Revelation 18:1-17",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 5",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 6",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 7,
+          "fromVerse": 1,
+          "toVerse": 3,
+          "label": "Nehemiah 7:1-3",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-26"
+    },
+    {
+      "day": 27,
+      "scriptures": "Psalms 148:1-6, Revelation 18:17-24 ; 19:1-10, Nehemiah 7:4-73 ; 8",
+      "count": 5,
+      "time": "14m 9s",
+      "dayOfYear": 361,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 148,
+          "fromVerse": 1,
+          "toVerse": 6,
+          "label": "Psalms 148:1-6",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 18,
+          "fromVerse": 17,
+          "toVerse": 24,
+          "label": "Revelation 18:17-24",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 19,
+          "fromVerse": 1,
+          "toVerse": 10,
+          "label": "Revelation 19:1-10",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 7,
+          "fromVerse": 4,
+          "toVerse": 73,
+          "label": "Nehemiah 7:4-73",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 8",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-27"
+    },
+    {
+      "day": 28,
+      "scriptures": "Psalms 148:7-14, Revelation 19:11-21, Nehemiah 9:1-37",
+      "count": 3,
+      "time": "10m 14s",
+      "dayOfYear": 362,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 148,
+          "fromVerse": 7,
+          "toVerse": 14,
+          "label": "Psalms 148:7-14",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 19,
+          "fromVerse": 11,
+          "toVerse": 21,
+          "label": "Revelation 19:11-21",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 9,
+          "fromVerse": 1,
+          "toVerse": 37,
+          "label": "Nehemiah 9:1-37",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-28"
+    },
+    {
+      "day": 29,
+      "scriptures": "Psalms 149, Revelation 20, Nehemiah 9:38 ; 10 ; 11:1-21",
+      "count": 5,
+      "time": "12m 3s",
+      "dayOfYear": 363,
+      "passages": [
+        {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 149,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Psalms 149",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 20,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 20",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 9,
+          "fromVerse": 38,
+          "toVerse": 38,
+          "label": "Nehemiah 9:38",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 10",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 11,
+          "fromVerse": 1,
+          "toVerse": 21,
+          "label": "Nehemiah 11:1-21",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-29"
+    },
+    {
+      "day": 30,
+      "scriptures": "Proverbs 31:21-31, Revelation 21, Nehemiah 11:22-36 ; 12",
+      "count": 4,
+      "time": "13m 46s",
+      "dayOfYear": 364,
+      "passages": [
+        {
+          "bookId": "PRO",
+          "bookName": "Proverbs",
+          "chapter": 31,
+          "fromVerse": 21,
+          "toVerse": 31,
+          "label": "Proverbs 31:21-31",
+          "section": "Wisdom"
+        },
+        {
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 21,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 21",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 11,
+          "fromVerse": 22,
+          "toVerse": 36,
+          "label": "Nehemiah 11:22-36",
+          "section": "Old Testament"
+        },
+        {
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 12",
+          "section": "Old Testament"
+        }
+      ],
+      "date": "2026-12-30"
     },
     {
       "day": 31,
-      "date": "2026-12-31",
-      "scriptures": "Psalms 150, 1 John 5, Daniel 12",
+      "scriptures": "Psalms 150, Revelation 22, Nehemiah 13",
       "count": 3,
-      "time": "12m 30s",
+      "time": "10m 35s",
       "dayOfYear": 365,
       "passages": [
         {
           "bookId": "PSA",
           "bookName": "Psalms",
           "chapter": 150,
+          "fromVerse": null,
+          "toVerse": null,
           "label": "Psalms 150",
           "section": "Wisdom"
         },
         {
-          "bookId": "1JN",
-          "bookName": "1 John",
-          "chapter": 5,
-          "label": "1 John 5",
+          "bookId": "REV",
+          "bookName": "Revelation",
+          "chapter": 22,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Revelation 22",
           "section": "New Testament"
         },
         {
-          "bookId": "DAN",
-          "bookName": "Daniel",
-          "chapter": 12,
-          "label": "Daniel 12",
+          "bookId": "NEH",
+          "bookName": "Nehemiah",
+          "chapter": 13,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Nehemiah 13",
           "section": "Old Testament"
         }
-      ]
+      ],
+      "date": "2026-12-31"
     }
   ]
 }
