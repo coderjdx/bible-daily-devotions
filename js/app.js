@@ -1720,11 +1720,17 @@
         try {
           const backup = await window.devotionStore.exportAllData();
           const jsonStr = JSON.stringify(backup, null, 2);
+          const filename = `daily_devotions_backup_${state.todayDateStr}.json`;
+          if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+            window.AndroidBridge.saveFile(jsonStr, filename, 'application/json');
+            showToast('Backup saved to Downloads! 💾');
+            return;
+          }
           const blob = new Blob([jsonStr], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `daily_devotions_backup_${state.todayDateStr}.json`;
+          a.download = filename;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -4765,6 +4771,7 @@
       }, 500);
     }
 
+    if (window.AndroidBridge) return;
     if (!('serviceWorker' in navigator)) return;
 
     navigator.serviceWorker.register('./sw.js')
@@ -5207,10 +5214,17 @@
     if (!canvas) return;
     const cleanRef = (state.cardGen.reference || 'scripture-card').replace(/[^a-zA-Z0-9]/g, '_');
     const filename = `${cleanRef}.png`;
+    const dataUrl = canvas.toDataURL('image/png');
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(dataUrl, filename, 'image/png');
+      showToast(`Saved scripture card to Downloads: ${filename} 📥`);
+      return;
+    }
 
     const link = document.createElement('a');
     link.download = filename;
-    link.href = canvas.toDataURL('image/png');
+    link.href = dataUrl;
     link.click();
     showToast(`Saved scripture card: ${filename} 📥`);
   }
@@ -5220,6 +5234,13 @@
     if (!canvas) return;
     const cleanRef = (state.cardGen.reference || 'scripture-card').replace(/[^a-zA-Z0-9]/g, '_');
     const filename = `${cleanRef}.png`;
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.shareImage === 'function') {
+      const caption = `${state.cardGen.verseText || ''} — ${state.cardGen.reference || ''}`.trim();
+      window.AndroidBridge.shareImage(canvas.toDataURL('image/png'), filename, caption);
+      showToast('Opening share sheet... 📤');
+      return;
+    }
 
     canvas.toBlob(async (blob) => {
       if (!blob) {
@@ -5441,8 +5462,8 @@
     }
   }
 
-  function saveMonthlySummaryImage() {
-    const monthStr = state.activeSummaryMonth || '2026-11';
+  function buildMonthlySummaryCanvas() {
+    const monthStr = state.activeSummaryMonth || '2026-12';
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1350;
@@ -5465,7 +5486,7 @@
     ctx.textAlign = 'center';
     ctx.fillText('✨ MY SPIRITUAL WALK WITH GOD', 540, 110);
 
-    const titleText = (el.summaryBannerMonthTitle ? el.summaryBannerMonthTitle.textContent : 'November 2026') + ' Summary';
+    const titleText = (el.summaryBannerMonthTitle ? el.summaryBannerMonthTitle.textContent : 'December 2026') + ' Summary';
     ctx.font = 'bold 50px "Charter", "Georgia", serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(titleText, 540, 175);
@@ -5475,7 +5496,7 @@
     ctx.fillText('"Your word is a lamp to my feet and a light to my path." — Psalm 119:105', 540, 225);
 
     const metrics = [
-      { icon: '📖', label: 'Days in Scripture', val: el.summaryMetricDays ? el.summaryMetricDays.textContent : '0 / 30' },
+      { icon: '📖', label: 'Days in Scripture', val: el.summaryMetricDays ? el.summaryMetricDays.textContent : '0 / 31' },
       { icon: '🔥', label: 'Day Streak', val: el.summaryMetricStreak ? el.summaryMetricStreak.textContent : '0' },
       { icon: '⛪', label: 'Sunday Services', val: el.summaryMetricSunday ? el.summaryMetricSunday.textContent : '0' },
       { icon: '✍️', label: 'Journal Reflections', val: el.summaryMetricNotes ? el.summaryMetricNotes.textContent : '0' },
@@ -5540,14 +5561,32 @@
     ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
     ctx.fillText('DAILY DEVOTIONS | BIBLE COMPANION APP • 100% PRIVATE OFFLINE', 540, 1260);
 
+    return { canvas, monthStr, filename: `spiritual-walk-summary-${monthStr}.png` };
+  }
+
+  function saveMonthlySummaryImage() {
+    const { canvas, filename } = buildMonthlySummaryCanvas();
+    const dataUrl = canvas.toDataURL('image/png');
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(dataUrl, filename, 'image/png');
+      showToast(`Saved infographic to Downloads: ${filename} 🖼️`);
+      return;
+    }
+
     const link = document.createElement('a');
-    link.download = `spiritual-walk-summary-${monthStr}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.download = filename;
+    link.href = dataUrl;
     link.click();
-    showToast(`Saved infographic: spiritual-walk-summary-${monthStr}.png 🖼️`);
+    showToast(`Saved infographic: ${filename} 🖼️`);
   }
 
   function shareMonthlySummaryNative() {
+    if (window.AndroidBridge && typeof window.AndroidBridge.shareImage === 'function') {
+      const { canvas, filename } = buildMonthlySummaryCanvas();
+      window.AndroidBridge.shareImage(canvas.toDataURL('image/png'), filename, 'My Spiritual Walk with God');
+      showToast('Opening share sheet... 📤');
+      return;
+    }
     saveMonthlySummaryImage();
   }
 
@@ -5565,6 +5604,32 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
   }
+
+  // Android Hardware Back Navigation Handler
+  window._handleAndroidBack = () => {
+    const activeBackdrops = document.querySelectorAll('.modal-backdrop.active');
+    if (activeBackdrops.length > 0) {
+      activeBackdrops.forEach(m => m.classList.remove('active'));
+      return true;
+    }
+    if (el.modalCardGenerator && el.modalCardGenerator.style.display === 'flex') {
+      closeCardGenerator();
+      return true;
+    }
+    if (el.modalMonthlySummary && el.modalMonthlySummary.style.display === 'flex') {
+      closeMonthlySummary();
+      return true;
+    }
+    if (el.verseActionBar && el.verseActionBar.style.display === 'flex') {
+      closeVerseActionBar();
+      return true;
+    }
+    if (state.activeView !== 'home') {
+      switchView('home');
+      return true;
+    }
+    return false;
+  };
 
   // Expose for testing & deep-linking
   window.switchView = switchView;

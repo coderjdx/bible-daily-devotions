@@ -394,13 +394,28 @@ class TTSService {
    * Starts reading the sentence queue calmly with natural breath pauses
    */
   startSentenceQueue(chunks, cacheKey, label, langCode) {
-    if (!('speechSynthesis' in window)) {
+    const hasAndroidTts = Boolean(window.AndroidBridge && typeof window.AndroidBridge.speak === 'function');
+    if (!hasAndroidTts && !('speechSynthesis' in window)) {
       this.stop();
       throw new Error('Web Speech API is not supported in this browser.');
     }
 
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
+    if (hasAndroidTts) {
+      if (typeof window.AndroidBridge.stopSpeak === 'function') {
+        window.AndroidBridge.stopSpeak();
+      }
+      window._onAndroidTtsDone = () => {
+        if (this.isPlayingState && !this.isPausedState) {
+          this.queueIndex++;
+          setTimeout(() => {
+            this.speakCurrentChunk();
+          }, 150);
+        }
+      };
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+    }
 
     this.queue = chunks;
     this.queueIndex = 0;
@@ -437,10 +452,21 @@ class TTSService {
     }
 
     const chunkText = this.queue[this.queueIndex];
+    const langTag = (this.currentLang === 'tl') ? 'fil-PH' : 'en-US';
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      this.notifyStateChange({
+        progressText: `Sentence ${this.queueIndex + 1} of ${this.queue.length}`,
+        currentSentence: chunkText
+      });
+      window.AndroidBridge.speak(chunkText, this.rate, langTag);
+      return;
+    }
+
     const utter = new SpeechSynthesisUtterance(chunkText);
     utter.rate = this.rate;
     utter.pitch = 1.0; // Standard pristine pitch: no warping or acoustic distortion
-    utter.lang = (this.currentLang === 'tl') ? 'fil-PH' : 'en-US';
+    utter.lang = langTag;
 
     const voice = this.pickCalmVoice(this.currentLang);
     if (voice) {
@@ -499,7 +525,9 @@ class TTSService {
     if (this.audioElement && !this.audioElement.paused) {
       this.audioElement.pause();
     }
-    if ('speechSynthesis' in window) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === 'function') {
+      window.AndroidBridge.stopSpeak();
+    } else if ('speechSynthesis' in window) {
       window.speechSynthesis.pause();
     }
     this.notifyStateChange();
@@ -511,6 +539,11 @@ class TTSService {
 
     if (this.audioElement && this.audioElement.src && this.audioElement.paused) {
       this.audioElement.play();
+      this.notifyStateChange();
+    } else if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      if (this.queue.length > 0 && this.queueIndex < this.queue.length) {
+        this.speakCurrentChunk();
+      }
       this.notifyStateChange();
     } else if ('speechSynthesis' in window) {
       if (window.speechSynthesis.paused) {
@@ -534,6 +567,9 @@ class TTSService {
       this.audioElement.pause();
       this.audioElement.currentTime = 0;
       this.audioElement.removeAttribute('src');
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === 'function') {
+      window.AndroidBridge.stopSpeak();
     }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();

@@ -9,3 +9,11 @@ __pycache__/
 
 # Chrome temporary profiles used during testing
 /tmp/chrome_test_profile*
+
+# Android build outputs, caches, synced web assets, and release keystore
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/keystore/
+android/app/src/main/assets/www/
