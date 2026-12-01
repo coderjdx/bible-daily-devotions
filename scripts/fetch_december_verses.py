@@ -19,12 +19,19 @@ def main():
     missing = []
     for book_id, ch in sorted(needed_chapters):
         key = f"BSB_{book_id}_{ch}"
-        if key not in preloaded:
+        entry = preloaded.get(key)
+        content = entry.get('chapter', {}).get('content', []) if isinstance(entry, dict) else []
+        verses = [v for v in content if v.get('type') == 'verse']
+        has_simple_text = bool(verses) and all(
+            isinstance(v.get('text'), str) and bool(v.get('text').strip())
+            for v in verses
+        )
+        if not has_simple_text:
             missing.append((book_id, ch))
             
-    print(f"Chapters to fetch: {len(missing)}")
+    print(f"Chapters to fetch (.simple.json): {len(missing)}")
     if not missing:
-        print("All chapters are already preloaded!")
+        print("All chapters are already preloaded in .simple.json format!")
         return
 
     fetched = {}
@@ -32,7 +39,7 @@ def main():
 
     def fetch_one(item):
         book_id, ch = item
-        url = f"https://bible.helloao.org/api/BSB/{book_id}/{ch}.json"
+        url = f"https://bible.helloao.org/api/BSB/{book_id}/{ch}.simple.json"
         req = urllib.request.Request(url, headers={'User-Agent': 'DailyBibleDevotionPWA/1.0'})
         retries = 3
         for attempt in range(retries):

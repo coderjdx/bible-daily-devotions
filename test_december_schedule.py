@@ -51,6 +51,20 @@ def run_tests():
         "mobile": True
     }, 10)
 
+    # Unregister any old service worker and clear caches so fresh assets are loaded
+    evaluate(ws, """
+    (async () => {
+        if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const r of regs) await r.unregister();
+        }
+        if ('caches' in window) {
+            const keys = await caches.keys();
+            for (const k of keys) await caches.delete(k);
+        }
+    })()
+    """, 9)
+
     # Reload page with cache bypass
     print("Reloading page with cache bypass...")
     cdp_call(ws, "Page.reload", {"ignoreCache": True}, 11)
@@ -87,8 +101,8 @@ def run_tests():
     # Capture Home screenshot
     capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_december_home.png"), 13)
 
-    # Test 2: Verify Day 1 Scripture & Preloaded Verses
-    print("\n--- TEST 2: Verify Day 1 Scripture Content ---")
+    # Test 2: Verify Day 1 Scripture & ALL 4 Passages in DOM (incl. Daniel 7 & 8)
+    print("\n--- TEST 2: Verify Day 1 Scripture Content (All 4 Passages incl. Daniel) ---")
     day1_info = evaluate(ws, """
     (async () => {
         await window.switchView('devotion');
@@ -96,9 +110,29 @@ def run_tests():
         const sched = window.bibleService.getDaySchedule(1);
         const sub = document.getElementById('devotion-day-subtitle').textContent;
         const title = document.getElementById('devotion-day-title').textContent;
-        const passageCards = document.querySelectorAll('.passage-card');
-        const passageCount = passageCards.length;
-        const firstVerseText = document.querySelector('.verse-text') ? document.querySelector('.verse-text').textContent : '';
+        const passageCards = Array.from(document.querySelectorAll('.passage-card'));
+        const cardsSummary = passageCards.map((card, i) => {
+            const headingEl = card.querySelector('.passage-card-ref, h3, .passage-title');
+            const verses = Array.from(card.querySelectorAll('.verse-item'));
+            const nonEmptyVerses = verses.filter(v => {
+                const txt = (v.dataset.verseText || v.textContent || '').trim();
+                return txt.length > 0 && !txt.includes('temporarily unavailable');
+            });
+            const v1 = verses[0] ? (verses[0].dataset.verseText || verses[0].textContent || '') : '';
+            return {
+                index: i,
+                headerText: card.querySelector('.passage-card-header') ? card.querySelector('.passage-card-header').textContent.trim() : '',
+                verseCount: verses.length,
+                nonEmptyCount: nonEmptyVerses.length,
+                firstVerse: v1.slice(0, 120)
+            };
+        });
+
+        // Scroll Daniel 7 into view for screenshot
+        if (passageCards[2]) {
+            passageCards[2].scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+
         const prevDisabled = document.getElementById('btn-prev-day').disabled;
         const nextDisabled = document.getElementById('btn-next-day').disabled;
 
@@ -109,8 +143,8 @@ def run_tests():
             dayOfYear: sched.dayOfYear,
             subtitleText: sub,
             titleText: title,
-            passageCount: passageCount,
-            firstVerseText: firstVerseText,
+            passageCount: passageCards.length,
+            cardsSummary: cardsSummary,
             prevDisabled: prevDisabled,
             nextDisabled: nextDisabled
         };
@@ -124,22 +158,51 @@ def run_tests():
     assert day1_info['time'] == "11m 34s"
     assert day1_info['dayOfYear'] == 335
     assert day1_info['passageCount'] == 4
-    assert len(day1_info['firstVerseText']) > 10
+    for cs in day1_info['cardsSummary']:
+        assert cs['verseCount'] > 0 and cs['nonEmptyCount'] == cs['verseCount'], f"Empty verse in Day 1 passage {cs}"
+    assert day1_info['cardsSummary'][2]['verseCount'] == 28, "Daniel 7 should have 28 verses"
+    assert "Belshazzar" in day1_info['cardsSummary'][2]['firstVerse'], "Daniel 7:1 must contain Belshazzar"
+    assert day1_info['cardsSummary'][3]['verseCount'] == 14, "Daniel 8:1-14 should have 14 verses"
+    assert "Belshazzar" in day1_info['cardsSummary'][3]['firstVerse'], "Daniel 8:1 must contain Belshazzar"
     assert day1_info['prevDisabled'] == True, "Prev button should be disabled on Day 1"
     assert day1_info['nextDisabled'] == False, "Next button should be enabled on Day 1"
-    print("✓ Test 2 Passed: Day 1 devotion loaded and rendered completely.")
+    print("✓ Test 2 Passed: Day 1 devotion rendered all 4 passages (including Daniel 7 & 8:1-14).")
 
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_december_devotion_day1.png"), 21)
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_december_day1_daniel.png"), 21)
 
-    # Test 3: Verify Day 31 Scripture & Navigation boundary
-    print("\n--- TEST 3: Verify Day 31 Devotion & End Boundary ---")
+    # Reset scroll and capture top screenshot as well
+    evaluate(ws, "window.scrollTo(0, 0);", 22)
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_december_devotion_day1.png"), 23)
+
+    # Test 3: Verify Day 31 & Day 15 Scripture DOM Rendering & End Boundary
+    print("\n--- TEST 3: Verify Day 15 & Day 31 Devotion DOM & End Boundary ---")
+    day15_info = evaluate(ws, """
+    (async () => {
+        await window.renderDevotion(15);
+        const cards = Array.from(document.querySelectorAll('.passage-card')).map(card => {
+            const verses = Array.from(card.querySelectorAll('.verse-item'));
+            const nonEmpty = verses.filter(v => (v.dataset.verseText || '').trim().length > 0 && !v.dataset.verseText.includes('temporarily unavailable'));
+            return { verses: verses.length, nonEmpty: nonEmpty.length };
+        });
+        return cards;
+    })()
+    """, 29)
+    print(f"Day 15 (Malachi) cards: {day15_info}")
+    assert len(day15_info) == 4
+    assert all(c['verses'] > 0 and c['nonEmpty'] == c['verses'] for c in day15_info), f"Day 15 has empty verses: {day15_info}"
+
     day31_info = evaluate(ws, """
     (async () => {
         await window.renderDevotion(31);
         const sched = window.bibleService.getDaySchedule(31);
         const sub = document.getElementById('devotion-day-subtitle').textContent;
         const title = document.getElementById('devotion-day-title').textContent;
-        const passageCards = document.querySelectorAll('.passage-card');
+        const passageCards = Array.from(document.querySelectorAll('.passage-card'));
+        const cardsCheck = passageCards.map(card => {
+            const verses = Array.from(card.querySelectorAll('.verse-item'));
+            const nonEmpty = verses.filter(v => (v.dataset.verseText || '').trim().length > 0 && !v.dataset.verseText.includes('temporarily unavailable'));
+            return { verses: verses.length, nonEmpty: nonEmpty.length };
+        });
         const prevDisabled = document.getElementById('btn-prev-day').disabled;
         const nextDisabled = document.getElementById('btn-next-day').disabled;
 
@@ -151,6 +214,7 @@ def run_tests():
             subtitleText: sub,
             titleText: title,
             passageCount: passageCards.length,
+            cardsCheck: cardsCheck,
             prevDisabled: prevDisabled,
             nextDisabled: nextDisabled
         };
@@ -164,9 +228,10 @@ def run_tests():
     assert day31_info['time'] == "10m 35s"
     assert day31_info['dayOfYear'] == 365
     assert day31_info['passageCount'] == 3
+    assert all(c['verses'] > 0 and c['nonEmpty'] == c['verses'] for c in day31_info['cardsCheck']), f"Day 31 has empty verses: {day31_info['cardsCheck']}"
     assert day31_info['prevDisabled'] == False, "Prev button should be enabled on Day 31"
     assert day31_info['nextDisabled'] == True, "Next button should be disabled on Day 31"
-    print("✓ Test 3 Passed: Day 31 devotion rendered with boundary checks.")
+    print("✓ Test 3 Passed: Day 15 & Day 31 devotions rendered every passage cleanly.")
 
     capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_december_devotion_day31.png"), 31)
 
@@ -287,8 +352,57 @@ def run_tests():
     assert summary_info['selectVal'] == '2026-12'
     print("✓ Test 7 Passed: Monthly summary opens with December 2026 and 31 days scale.")
 
+    # Test 8: Programmatically verify ALL 31 days (142 passages) of December 2026 + rich format fallback
+    print("\n--- TEST 8: Verify ALL 31 Days (142 Passages) of December 2026 in Live Page ---")
+    all_days_check = evaluate(ws, """
+    (async () => {
+        const sched = window.bibleService.schedule;
+        const failures = [];
+        let totalPassages = 0;
+        let totalVerses = 0;
+        for (const day of sched.days) {
+            for (const p of day.passages) {
+                totalPassages++;
+                const res = await window.bibleService.getPassageVerses('BSB', p);
+                const content = (res && res.content) || [];
+                const verses = content.filter(item => item.type === 'verse');
+                if (verses.length === 0) {
+                    failures.push({ day: day.day, label: p.label, reason: '0 verses returned' });
+                    continue;
+                }
+                for (const v of verses) {
+                    totalVerses++;
+                    if (typeof v.text !== 'string' || !v.text.trim() || v.text.includes('temporarily unavailable')) {
+                        failures.push({ day: day.day, label: p.label, verse: v.number, reason: 'Empty or unavailable text' });
+                        break;
+                    }
+                }
+            }
+        }
+        // Test extractText backward-compat with HelloAO rich .json array content
+        const richExtracted = window.bibleService.extractText({
+            type: 'verse',
+            number: 1,
+            content: ['In the first year', { noteId: 0 }, 'of Belshazzar']
+        });
+        return {
+            daysChecked: sched.days.length,
+            totalPassages,
+            totalVerses,
+            failures,
+            richExtracted
+        };
+    })()
+    """, 80)
+    print(f"All 31 Days Check: days={all_days_check['daysChecked']}, passages={all_days_check['totalPassages']}, verses={all_days_check['totalVerses']}, failures={len(all_days_check['failures'])}")
+    assert all_days_check['daysChecked'] == 31
+    assert all_days_check['totalPassages'] == 142
+    assert len(all_days_check['failures']) == 0, f"Passage failures: {all_days_check['failures'][:5]}"
+    assert all_days_check['richExtracted'] == 'In the first year of Belshazzar', f"Unexpected extractText output: {all_days_check['richExtracted']}"
+    print("✓ Test 8 Passed: All 31 days (142 passages, all verses) + rich-format fallback verified.")
+
     print("\n=======================================================")
-    print(" ALL 7 COMPREHENSIVE DECEMBER SCHEDULE TESTS PASSED! ")
+    print(" ALL 8 COMPREHENSIVE DECEMBER SCHEDULE TESTS PASSED! ")
     print("=======================================================")
     ws.close()
 

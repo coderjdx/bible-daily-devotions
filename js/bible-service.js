@@ -13,6 +13,7 @@ class BibleService {
     this.schedule = null;
     this.rolodex = [];
     this.preloadedVerses = null;
+    this.preloadedPromise = null;
     this.memoryCache = new Map();
 
     // Supported translations
@@ -116,16 +117,20 @@ class BibleService {
     // 3. Load active month schedule
     await this.loadMonthSchedule(this.activeMonthKey);
 
-    // 4. Load preloaded verses bundle in the background (non-blocking)
-    fetch('./data/preloaded_verses.json')
+    // 4. Load preloaded verses bundle in the background (non-blocking, awaitable by getChapter)
+    this.preloadedPromise = fetch('./data/preloaded_verses.json')
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data) {
           this.preloadedVerses = data;
           this.seedPreloadedToIndexedDB();
         }
+        return data;
       })
-      .catch(e => console.warn('Preloaded verses background notice:', e));
+      .catch(e => {
+        console.warn('Preloaded verses background notice:', e);
+        return null;
+      });
   }
 
   getRandomRolodexVerse() {
@@ -223,6 +228,11 @@ class BibleService {
       return this.memoryCache.get(cacheKey);
     }
 
+    // Wait for preloaded bundle if still loading on initial startup
+    if (!this.preloadedVerses && this.preloadedPromise) {
+      await this.preloadedPromise;
+    }
+
     // 2. Preloaded bundle in memory
     if (this.preloadedVerses && this.preloadedVerses[cacheKey]) {
       const data = this.preloadedVerses[cacheKey];
@@ -271,6 +281,33 @@ class BibleService {
   }
 
   /**
+   * Normalizes HelloAO verse/heading text across `.simple.json` (`item.text`)
+   * and rich `.json` (`item.content` arrays of strings/runs/footnotes).
+   */
+  extractText(item) {
+    if (!item) return '';
+    if (typeof item.text === 'string' && item.text.length > 0) {
+      return item.text;
+    }
+    if (Array.isArray(item.content)) {
+      const parts = [];
+      for (const chunk of item.content) {
+        if (typeof chunk === 'string') {
+          parts.push(chunk);
+        } else if (chunk && typeof chunk === 'object') {
+          if (typeof chunk.text === 'string') {
+            parts.push(chunk.text);
+          } else if (chunk.lineBreak) {
+            parts.push('\n');
+          }
+        }
+      }
+      return parts.join(' ').replace(/\s+/g, ' ').trim();
+    }
+    return '';
+  }
+
+  /**
    * Process a single passage requirement:
    * passage: { bookId: 'PSA', bookName: 'Psalms', chapter: 119, fromVerse: 137, toVerse: 144, label: 'Psalms 119:137-144', section: 'Wisdom' }
    */
@@ -281,7 +318,7 @@ class BibleService {
         passage,
         bookName: passage.bookName,
         chapterNumber: passage.chapter,
-        verses: [
+        content: [
           {
             type: 'verse',
             number: 1,
@@ -302,7 +339,10 @@ class BibleService {
 
     for (const item of allContent) {
       if (item.type === 'heading') {
-        headingCandidate = item;
+        headingCandidate = {
+          ...item,
+          text: this.extractText(item)
+        };
       } else if (item.type === 'verse') {
         const vNum = item.number;
         const inRange = (!passage.fromVerse || vNum >= passage.fromVerse) &&
@@ -313,7 +353,10 @@ class BibleService {
             filteredContent.push(headingCandidate);
             headingCandidate = null;
           }
-          filteredContent.push(item);
+          filteredContent.push({
+            ...item,
+            text: this.extractText(item)
+          });
         } else {
           headingCandidate = null;
         }
