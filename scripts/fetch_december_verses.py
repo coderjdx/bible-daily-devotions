@@ -7,7 +7,7 @@ def main():
     with open('data/schedules/2026-12.json', 'r', encoding='utf-8') as f:
         sched = json.load(f)
     
-    with open('data/preloaded_verses.json', 'r', encoding='utf-8') as f:
+    with open('data/verses/2026-12.json', 'r', encoding='utf-8') as f:
         preloaded = json.load(f)
         
     needed_chapters = set()
@@ -71,12 +71,12 @@ def main():
         print(f"Encountered {len(errors)} errors: {errors}")
         raise RuntimeError("Failed to fetch all required chapters.")
 
-    print("Updating preloaded_verses.json...")
+    print("Updating data/verses/2026-12.json...")
     preloaded.update(fetched)
-    with open('data/preloaded_verses.json', 'w', encoding='utf-8') as f:
+    with open('data/verses/2026-12.json', 'w', encoding='utf-8') as f:
         json.dump(preloaded, f, ensure_ascii=False)
         
-    print(f"Successfully saved {len(preloaded)} total chapters to preloaded_verses.json!")
+    print(f"Successfully saved {len(preloaded)} total chapters to data/verses/2026-12.json!")
 
 if __name__ == '__main__':
     main()

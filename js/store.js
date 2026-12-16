@@ -895,67 +895,6 @@ class DevotionStore {
     return false;
   }
 
-  // --- Text-To-Speech (TTS) Audio Cache ---
-  async getTTSAudio(id) {
-    try {
-      const store = await this.getStore('tts_audio_cache');
-      if (store) {
-        return new Promise((res) => {
-          const req = store.get(id);
-          req.onsuccess = () => res(req.result || null);
-          req.onerror = () => res(null);
-        });
-      }
-    } catch (e) {
-      console.warn('Fallback getTTSAudio', e);
-    }
-    return null;
-  }
-
-  async saveTTSAudio(id, audioDataUrl, metadata = {}) {
-    const record = {
-      id,
-      audioDataUrl,
-      timestamp: Date.now(),
-      ...metadata
-    };
-    try {
-      const store = await this.getStore('tts_audio_cache', 'readwrite');
-      if (store) {
-        return new Promise((res) => {
-          const req = store.put(record);
-          req.onsuccess = () => res(true);
-          req.onerror = () => res(false);
-        });
-      }
-    } catch (e) {
-      console.warn('Fallback saveTTSAudio', e);
-    }
-    return false;
-  }
-
-  async getAllTTSAudio() {
-    try {
-      const store = await this.getStore('tts_audio_cache');
-      if (store) {
-        return new Promise((res) => {
-          const req = store.getAll();
-          req.onsuccess = () => res(req.result || []);
-          req.onerror = () => res([]);
-        });
-      }
-    } catch (e) {
-      return [];
-    }
-    return [];
-  }
-
-  async countTTSAudio(scopeMonth = null) {
-    const all = await this.getAllTTSAudio();
-    if (!scopeMonth) return all.length;
-    return all.filter(item => item.id && item.id.includes(scopeMonth)).length;
-  }
-
   // --- Specific Scoped Deletion Operations (Requirement 5) ---
 
   /**
@@ -1136,47 +1075,8 @@ class DevotionStore {
   }
 
   /**
-   * 4. Delete Text-to-speech Data
-   * @param {string|null} scopeMonth - e.g. "2026-11" or null for all months
-   */
-  async deleteTTSData(scopeMonth = null) {
-    let idsToDelete = [];
-    if (scopeMonth) {
-      const all = await this.getAllTTSAudio();
-      idsToDelete = all.filter(item => item.id && item.id.includes(scopeMonth)).map(item => item.id);
-    }
-
-    try {
-      const store = await this.getStore('tts_audio_cache', 'readwrite');
-      if (store) {
-        if (!scopeMonth) {
-          await new Promise((res) => {
-            const req = store.clear();
-            req.onsuccess = () => res(true);
-            req.onerror = () => res(false);
-          });
-        } else if (idsToDelete.length > 0) {
-          await new Promise((res) => {
-            let pending = idsToDelete.length;
-            idsToDelete.forEach(id => {
-              const req = store.delete(id);
-              req.onsuccess = req.onerror = () => {
-                pending--;
-                if (pending <= 0) res(true);
-              };
-            });
-          });
-        }
-      }
-    } catch (e) {
-      console.warn('deleteTTSData error', e);
-    }
-    return true;
-  }
-
-  /**
-   * 5. Reset Devotion Progress (will delete journal entries and images as well)
-   * @param {string|null} scopeMonth - e.g. "2026-11" or null for all months
+   * 4. Reset Devotion Progress (will delete journal entries and images as well)
+   * @param {string|null} scopeMonth - e.g. "2026-12" or null for all months
    */
   async resetDevotionProgress(scopeMonth = null) {
     let datesToDelete = [];
@@ -1284,7 +1184,16 @@ class DevotionStore {
   async deleteAllData() {
     await this.resetDevotionProgress(null);
     await this.deleteScriptureData(null);
-    await this.deleteTTSData(null);
+
+    try {
+      const ttsStore = await this.getStore('tts_audio_cache', 'readwrite');
+      if (ttsStore) {
+        await new Promise((res) => {
+          const req = ttsStore.clear();
+          req.onsuccess = req.onerror = () => res(true);
+        });
+      }
+    } catch (e) {}
 
     // Clear highlights from IDB
     try {
@@ -1327,7 +1236,6 @@ class DevotionStore {
     const allSpecialEvents = await this.getAllSpecialEvents();
     const allHighlights = await this.getAllHighlights();
     const offlineChapters = await this.countOfflineChapters();
-    const ttsAudioCount = await this.countTTSAudio(scopeMonth);
 
     const filterMonth = (list, dateKey = 'date') => {
       if (!scopeMonth) return list;
@@ -1358,8 +1266,7 @@ class DevotionStore {
       notesCount: notes.length,
       imagesCount: totalPhotosCount,
       highlightsCount: allHighlights.length,
-      offlineChaptersCount: offlineChapters,
-      ttsAudioCount: ttsAudioCount
+      offlineChaptersCount: offlineChapters
     };
   }
 

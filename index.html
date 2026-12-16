@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Daily Devotions">
-  <meta name="description" content="Daily Devotions - Bible Reading Plan with Scripture, Audio Read Aloud, Journaling, Alarms, and Offline Support">
+  <meta name="description" content="Daily Devotions - Bible Reading Plan with Scripture, Journaling, Alarms, and Offline Support">
   
   <title>Daily Devotions</title>
   
@@ -269,20 +269,6 @@
         <div class="devotion-responsive-grid">
           <!-- Main Scripture Reading Column -->
           <div class="devotion-reading-col">
-            <!-- Read Aloud Banner (Google TTS) -->
-            <div class="read-aloud-banner" id="devotion-tts-banner">
-              <div class="tts-banner-left">
-                <span class="tts-wave-icon">🔊</span>
-                <div>
-                  <div class="tts-banner-title">Read Aloud (Calm Voice)</div>
-                  <div class="tts-banner-sub">Google TTS • Calm pace • No verse numbers</div>
-                </div>
-              </div>
-              <button class="btn-tts-listen" id="btn-read-all-tts" title="Listen to all scriptures for today">
-                <span id="btn-read-all-icon">▶️</span> <span id="btn-read-all-text">Read All</span>
-              </button>
-            </div>
-
             <!-- Church Special Event Option (Today / Active Devotion Day) -->
             <div class="devotion-special-event-card" id="devotion-special-event-card">
               <div class="special-event-banner-left">
@@ -351,22 +337,6 @@
           <span class="notepad-btn-label">Journal</span>
           <span class="notepad-badge-dot" id="notepad-has-notes-badge" style="display: none;" title="Notes saved for today">●</span>
         </button>
-
-        <!-- Floating Audio Player Bar -->
-        <div class="floating-tts-player" id="floating-tts-player" style="display: none;">
-          <div class="tts-player-info">
-            <span class="tts-live-wave">🎧</span>
-            <div class="tts-track-meta">
-              <div class="tts-track-title" id="tts-player-title">Daily Devotion Reading</div>
-              <div class="tts-track-status" id="tts-player-status">Playing calm scripture audio...</div>
-            </div>
-          </div>
-          <div class="tts-player-controls">
-            <button class="tts-ctrl-btn" id="btn-tts-play-pause" title="Play / Pause">⏸️</button>
-            <button class="tts-ctrl-btn" id="btn-tts-stop" title="Stop">⏹️</button>
-            <button class="tts-ctrl-btn" id="btn-tts-download" title="Download Audio File (MP3)">💾</button>
-          </div>
-        </div>
 
         <!-- Floating Verse Action Bar (In-Text Verse Highlighting) -->
         <div class="verse-action-bar" id="verse-action-bar" style="display: none;" role="toolbar" aria-label="Verse options">
@@ -532,8 +502,6 @@
             <option value="all">All Dates / All Time</option>
             <option value="2026-12" selected>December 2026</option>
             <option value="2026-11">November 2026</option>
-            <option value="2026-10">October 2026</option>
-            <option value="2026-09">September 2026</option>
           </select>
           <div class="journal-view-toggle" id="journal-category-toggle">
             <button class="view-toggle-btn active" id="btn-journal-cat-all" data-category="all">📚 All</button>
@@ -542,6 +510,13 @@
             <button class="view-toggle-btn" id="btn-journal-cat-highlights" data-category="highlights">✨ Highlights</button>
             <button class="view-toggle-btn" id="btn-journal-cat-gallery" data-category="gallery">📷 Photos</button>
           </div>
+        </div>
+
+        <!-- Journal Search Bar -->
+        <div class="journal-search-wrap" id="journal-search-wrap">
+          <span class="journal-search-icon">🔍</span>
+          <input type="search" class="journal-search-input" id="journal-search-input" placeholder="Search notes, sermons, special events, tags, or highlights..." autocomplete="off">
+          <button type="button" class="journal-search-clear" id="btn-clear-journal-search" title="Clear search" style="display: none;">✕</button>
         </div>
 
         <!-- Tag Filter Bar (Horizontally scrollable pill bar) -->
@@ -764,65 +739,14 @@
       </div>
 
       <div class="settings-col">
-        <!-- SECTION 3: TEXT-TO-SPEECH (AUDIO READING) -->
-        <div class="setting-group">
-          <div class="setting-group-title">
-            <span>🔊</span> Text-To-Speech (Audio Reading)
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-row-left">
-              <span class="setting-label">Reading Pace</span>
-              <span class="setting-sublabel">Natural speech delivery speed</span>
-            </div>
-            <select class="time-input" id="setting-tts-rate" style="font-size: 0.85rem;">
-              <option value="0.85" selected>0.85x (Solemn & Slow - Default)</option>
-              <option value="0.90">0.90x (Calm & Deliberate)</option>
-              <option value="1.00">1.00x (Natural Pace)</option>
-              <option value="1.10">1.10x (Brisk)</option>
-            </select>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-row-left">
-              <span class="setting-label">Preferred Voice</span>
-              <span class="setting-sublabel">Solemn male & natural system voices</span>
-            </div>
-            <select class="time-input" id="setting-tts-voice" style="font-size: 0.85rem; max-width: 175px;">
-              <option value="">Default: Google UK English Male (Auto)</option>
-            </select>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-row-left">
-              <span class="setting-label">Test Voice</span>
-              <span class="setting-sublabel">Preview calm scripture delivery</span>
-            </div>
-            <button class="btn-secondary-action" id="btn-test-tts-voice" style="padding: 6px 14px; font-size: 0.82rem;">
-              <span>▶️</span> Test Voice
-            </button>
-          </div>
-
-          <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
-            <div class="setting-row-left">
-              <span class="setting-label">Google Cloud TTS API Key (Optional)</span>
-              <span class="setting-sublabel" style="line-height: 1.4;">Leave blank to enjoy built-in Google TTS voices for free without an API key. Or provide a Google Cloud key for Neural2 MP3 synthesis.</span>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <input type="password" class="time-input" id="setting-google-tts-key" placeholder="AIzaSy... (Optional)" style="flex: 1; font-size: 0.82rem; padding: 8px 10px;">
-              <button class="btn-secondary-action" id="btn-save-google-tts-key" style="padding: 6px 14px; font-size: 0.82rem; white-space: nowrap;">Save</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SECTION 4: DATA & STORAGE MANAGEMENT -->
+        <!-- SECTION 3: DATA & STORAGE MANAGEMENT -->
         <div class="setting-group">
           <div class="setting-group-title">
             <span>💾</span> Data & Storage Management
           </div>
 
           <!-- Storage Statistics Summary Grid -->
-          <div class="data-stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));">
+          <div class="data-stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));">
             <div class="data-stat-box">
               <span class="data-stat-val" id="stat-data-completions">0</span>
               <span class="data-stat-lbl">Completed</span>
@@ -836,12 +760,8 @@
               <span class="data-stat-lbl">Photos</span>
             </div>
             <div class="data-stat-box">
-              <span class="data-stat-val" id="stat-data-chapters">313</span>
+              <span class="data-stat-val" id="stat-data-chapters">106</span>
               <span class="data-stat-lbl">Offline Ch.</span>
-            </div>
-            <div class="data-stat-box">
-              <span class="data-stat-val" id="stat-data-tts">0</span>
-              <span class="data-stat-lbl">TTS Audio</span>
             </div>
           </div>
 
@@ -850,7 +770,7 @@
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <div class="setting-row-left">
                 <span class="setting-label">Offline Scripture Cache</span>
-                <span class="setting-sublabel" id="offline-summary-text">313 chapters ready in offline storage</span>
+                <span class="setting-sublabel" id="offline-summary-text">106 chapters ready in offline storage</span>
               </div>
               <span class="hero-day-tag" id="offline-badge-ready" style="background: rgba(16,185,129,0.2); color:#34d399;">✓ Ready</span>
             </div>
@@ -895,7 +815,7 @@
           <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
             <div class="setting-row-left">
               <span class="setting-label" style="color: #f87171;">Data Deletion</span>
-              <span class="setting-sublabel">Delete cached data, speech, or reset devotion progress</span>
+              <span class="setting-sublabel">Delete cached data, notes, or reset devotion progress</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 7px;">
               <button class="btn-danger-action" id="btn-delete-journal-entries" style="justify-content: flex-start;">
@@ -906,9 +826,6 @@
               </button>
               <button class="btn-danger-action" id="btn-delete-scriptures" style="justify-content: flex-start;">
                 <span>📖</span> Delete Scripture Data
-              </button>
-              <button class="btn-danger-action" id="btn-delete-tts" style="justify-content: flex-start;">
-                <span>🔊</span> Delete Text-to-speech Data
               </button>
               <button class="btn-danger-action" id="btn-reset-devotion-progress" style="justify-content: flex-start; background: rgba(239, 68, 68, 0.14);">
                 <span>🔄</span> Reset Devotion Progress
@@ -1542,8 +1459,6 @@
             <select class="month-selector-select" id="summary-month-select" style="padding: 6px 12px; font-size: 0.85rem;">
               <option value="2026-12" selected>December 2026</option>
               <option value="2026-11">November 2026</option>
-              <option value="2026-10">October 2026</option>
-              <option value="2026-09">September 2026</option>
             </select>
           </div>
 
@@ -1659,7 +1574,6 @@
 
   <!-- Scripts -->
   <script src="./js/store.js"></script>
-  <script src="./js/tts-service.js"></script>
   <script src="./js/bible-service.js"></script>
   <script src="./js/alarm-service.js"></script>
   <script src="./js/app.js"></script>

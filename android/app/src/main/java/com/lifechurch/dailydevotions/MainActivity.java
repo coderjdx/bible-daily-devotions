@@ -1,17 +1,21 @@
 package com.lifechurch.dailydevotions;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
+import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -26,7 +30,10 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.File;
@@ -35,41 +42,89 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String APP_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+    private static final String CHANNEL_ID = "daily_devotions_reminders";
 
     private WebView webView;
     private WebViewAssetLoader assetLoader;
     private ValueCallback<Uri[]> filePathCallback;
     private ActivityResultLauncher<Intent> fileChooserLauncher;
-    private TextToSpeech textToSpeech;
-    private boolean ttsReady = false;
+    private ActivityResultLauncher<String> notificationPermissionLauncher;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        createNotificationChannel();
+        initNotificationPermissionLauncher();
+
         webView = new WebView(this);
-        webView.setBackgroundColor(0xFF0B0F19);
+        webView.setBackgroundColor(0xFF0F172A);
         setContentView(webView);
+        applySystemBarTheme("dark");
 
         assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
 
         initFileChooserLauncher();
-        initTextToSpeech();
         configureWebView();
         configureBackHandler();
+        requestNotificationPermissionIfNeeded();
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(APP_URL);
+        }
+    }
+
+    private void createNotificationChannel() {
+        NotificationChannel channel = new NotificationChannel(
+                CHANNEL_ID,
+                "Daily Devotion Reminders",
+                NotificationManager.IMPORTANCE_HIGH
+        );
+        channel.setDescription("Daily Bible reading reminders and evening nudges");
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm != null) {
+            nm.createNotificationChannel(channel);
+        }
+    }
+
+    private void initNotificationPermissionLauncher() {
+        notificationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                isGranted -> {}
+        );
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        }
+    }
+
+    private void applySystemBarTheme(String theme) {
+        boolean isLight = "light".equalsIgnoreCase(theme);
+        int bgColor = isLight ? 0xFFFFFFFF : 0xFF0F172A;
+        Window window = getWindow();
+        if (window != null) {
+            window.setStatusBarColor(bgColor);
+            window.setNavigationBarColor(bgColor);
+            WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, window.getDecorView());
+            controller.setAppearanceLightStatusBars(isLight);
+            controller.setAppearanceLightNavigationBars(isLight);
+        }
+        if (webView != null) {
+            webView.setBackgroundColor(bgColor);
         }
     }
 
@@ -97,36 +152,6 @@ public class MainActivity extends AppCompatActivity {
                     filePathCallback = null;
                 }
         );
-    }
-
-    private void initTextToSpeech() {
-        textToSpeech = new TextToSpeech(getApplicationContext(), status -> {
-            if (status == TextToSpeech.SUCCESS) {
-                ttsReady = true;
-                textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                    @Override
-                    public void onStart(String utteranceId) {}
-
-                    @Override
-                    public void onDone(String utteranceId) {
-                        runOnUiThread(() -> {
-                            if (webView != null) {
-                                webView.evaluateJavascript("window._onAndroidTtsDone && window._onAndroidTtsDone()", null);
-                            }
-                        });
-                    }
-
-                    @Override
-                    public void onError(String utteranceId) {
-                        runOnUiThread(() -> {
-                            if (webView != null) {
-                                webView.evaluateJavascript("window._onAndroidTtsDone && window._onAndroidTtsDone()", null);
-                            }
-                        });
-                    }
-                });
-            }
-        });
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -234,10 +259,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (textToSpeech != null) {
-            textToSpeech.stop();
-            textToSpeech.shutdown();
-        }
         if (webView != null) {
             webView.destroy();
         }
@@ -309,14 +330,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                 } else {
-                    File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                    if (!downloads.exists()) {
-                        downloads.mkdirs();
-                    }
-                    File outFile = new File(downloads, safeName);
-                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                        fos.write(bytes);
-                    }
+                    saveToLegacyDownloads(bytes, safeName);
                 }
 
                 runOnUiThread(() ->
@@ -329,31 +343,50 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        @JavascriptInterface
-        public void speak(String text, float rate, String langTag) {
-            if (!ttsReady || textToSpeech == null || text == null || text.isEmpty()) {
-                runOnUiThread(() -> {
-                    if (webView != null) {
-                        webView.evaluateJavascript("window._onAndroidTtsDone && window._onAndroidTtsDone()", null);
-                    }
-                });
-                return;
+        @SuppressWarnings("deprecation")
+        private void saveToLegacyDownloads(byte[] bytes, String safeName) throws Exception {
+            File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (!downloads.exists()) {
+                downloads.mkdirs();
             }
-            Locale locale = (langTag != null && langTag.startsWith("fil"))
-                    ? new Locale("fil", "PH")
-                    : Locale.US;
-            textToSpeech.setLanguage(locale);
-            textToSpeech.setSpeechRate(Math.max(0.5f, Math.min(1.5f, rate)));
-
-            Bundle params = new Bundle();
-            String uttId = "dd_" + System.currentTimeMillis();
-            textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, params, uttId);
+            File outFile = new File(downloads, safeName);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(bytes);
+            }
         }
 
         @JavascriptInterface
-        public void stopSpeak() {
-            if (textToSpeech != null) {
-                textToSpeech.stop();
+        public void setTheme(String theme) {
+            runOnUiThread(() -> applySystemBarTheme(theme));
+        }
+
+        @JavascriptInterface
+        public void showNotification(String title, String body) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            Intent tapIntent = new Intent(MainActivity.this, MainActivity.class);
+            tapIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent pendingIntent = PendingIntent.getActivity(
+                    MainActivity.this,
+                    0,
+                    tapIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(MainActivity.this, CHANNEL_ID)
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setContentTitle((title != null && !title.isEmpty()) ? title : "Daily Devotions")
+                    .setContentText((body != null && !body.isEmpty()) ? body : "Time for your daily Bible reading!")
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true)
+                    .setContentIntent(pendingIntent);
+
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) {
+                nm.notify((int) (System.currentTimeMillis() & 0xFFFFFFF), builder.build());
             }
         }
 

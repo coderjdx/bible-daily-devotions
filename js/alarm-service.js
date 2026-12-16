@@ -164,7 +164,8 @@ class AlarmService {
           navigator.serviceWorker.controller.postMessage({
             type: 'SHOW_NOTIFICATION',
             title,
-            body
+            body,
+            tag
           });
         } else {
           new Notification(title, {
@@ -177,6 +178,13 @@ class AlarmService {
         console.warn('System notification error:', e);
       }
     }
+    if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === 'function') {
+      try {
+        window.AndroidBridge.showNotification(title, body);
+      } catch (e) {
+        console.warn('Android notification error:', e);
+      }
+    }
   }
 
   /**
@@ -184,7 +192,7 @@ class AlarmService {
    */
   async checkSchedule() {
     const now = new Date();
-    const dateStr = now.toISOString().split('T')[0];
+    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const hours = now.getHours();
     const minutes = now.getMinutes();
     const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;

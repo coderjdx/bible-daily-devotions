@@ -1,7 +1,7 @@
 {
   "name": "Daily Devotions",
   "short_name": "Daily Devotions",
-  "description": "Daily Bible Devotions and Reading Plan with Scripture, Journaling, Alarms, Audio Read Aloud, and Offline Support",
+  "description": "Daily Bible Devotions and Reading Plan with Scripture, Journaling, Alarms, and Offline Support",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

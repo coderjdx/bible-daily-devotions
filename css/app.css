@@ -982,10 +982,6 @@ html, body {
   margin-left: -2px;
 }
 
-.tts-player-active .floating-notepad-btn {
-  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 76px);
-}
-
 .notes-header {
   display: flex;
   align-items: center;
@@ -2747,155 +2743,6 @@ input:checked + .slider:before {
   color: #0b0f19;
 }
 
-/* ==========================================================================
-   Read Aloud / Text-To-Speech (TTS) Styles
-   ========================================================================== */
-.read-aloud-banner {
-  background: linear-gradient(135deg, #182848 0%, #151e33 100%);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-}
-
-.tts-banner-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.tts-wave-icon {
-  font-size: 1.5rem;
-}
-
-.tts-banner-title {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.tts-banner-sub {
-  font-size: 0.72rem;
-  color: #94a3b8;
-}
-
-.btn-tts-listen {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  color: #ffffff;
-  border: none;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 7px 14px;
-  border-radius: var(--radius-full);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.btn-tts-listen:hover, .btn-tts-listen:active {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
-}
-
-.btn-tts-listen.active-reading {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  box-shadow: 0 2px 8px var(--accent-green-glow);
-}
-
-/* Floating Audio Player Bar */
-.floating-tts-player {
-  position: fixed;
-  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 24px);
-  max-width: 436px;
-  background: rgba(19, 27, 46, 0.95);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  border-radius: var(--radius-lg);
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  z-index: 100;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px var(--accent-gold-glow);
-  animation: slideUp 0.25s ease-out;
-}
-
-.tts-player-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow: hidden;
-  flex: 1;
-}
-
-.tts-live-wave {
-  font-size: 1.25rem;
-  animation: wavePulse 1.2s infinite alternate ease-in-out;
-}
-
-@keyframes wavePulse {
-  0% { transform: scale(0.9); opacity: 0.7; }
-  100% { transform: scale(1.15); opacity: 1; }
-}
-
-.tts-track-meta {
-  overflow: hidden;
-}
-
-.tts-track-title {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tts-track-status {
-  font-size: 0.7rem;
-  color: var(--accent-gold-light);
-}
-
-.tts-player-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tts-ctrl-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.tts-ctrl-btn:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-medium);
-}
-
 /* Scope Selection Card in Deletion Modal */
 .scope-choice-box {
   background: var(--bg-card);
@@ -2986,10 +2833,6 @@ input:checked + .slider:before {
     box-shadow: 0 0 8px #10b981;
     display: inline-block;
     margin-left: -2px;
-  }
-
-  .tts-player-active .floating-notepad-btn {
-    bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 76px);
   }
 
   /* Devotion Study Companion card hidden on mobile portrait */
@@ -3248,17 +3091,6 @@ input:checked + .slider:before {
     width: fit-content;
   }
 
-  /* Floating Audio Player on Desktop */
-  .floating-tts-player {
-    bottom: 24px;
-    right: 28px;
-    left: auto;
-    transform: none;
-    width: 440px;
-    max-width: calc(100% - 56px);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px var(--accent-gold-glow);
-  }
-
   /* Centered Modals on Desktop */
   .modal-backdrop {
     align-items: center;
@@ -3486,10 +3318,6 @@ input:checked + .slider:before {
   .app-view {
     padding: 12px 14px calc(46px + env(safe-area-inset-bottom, 0px) + 16px) 14px;
   }
-
-  .floating-tts-player {
-    bottom: calc(46px + env(safe-area-inset-bottom, 0px) + 8px);
-  }
 }
 
 /* ==========================================================================
@@ -3677,26 +3505,6 @@ input:checked + .slider:before {
 }
 
 /* Devotion View */
-[data-theme="light"] .read-aloud-banner {
-  background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.08);
-}
-
-[data-theme="light"] .tts-banner-title {
-  color: #1e3a8a;
-}
-
-[data-theme="light"] .tts-banner-sub {
-  color: #2563eb;
-}
-
-[data-theme="light"] .btn-tts-listen {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #ffffff;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
-}
-
 [data-theme="light"] .passage-tab {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.12);
@@ -4075,20 +3883,6 @@ input:checked + .slider:before {
 [data-theme="light"] .version-option.selected {
   border-color: #d97706;
   background: #fffbeb;
-}
-
-[data-theme="light"] .floating-tts-player {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(217, 119, 6, 0.32);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12), 0 0 12px rgba(217, 119, 6, 0.08);
-}
-
-[data-theme="light"] .tts-player-title {
-  color: #0f172a;
-}
-
-[data-theme="light"] .tts-player-sub {
-  color: #b45309;
 }
 
 /* Desktop Sidebar in Light Mode */
@@ -6088,6 +5882,80 @@ input:checked + .slider:before {
   border-left-color: #7c3aed;
   background: linear-gradient(to right, #f5f3ff, #ffffff 30%);
 }
+
+/* ==========================================================================
+   JOURNAL SEARCH BAR
+   ========================================================================== */
+.journal-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.journal-search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.journal-search-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-family: inherit;
+  padding: 9px 36px 9px 36px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.journal-search-input:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px var(--accent-gold-glow);
+}
+
+.journal-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.journal-search-clear {
+  position: absolute;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: var(--text-secondary);
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.journal-search-clear:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .journal-search-input {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+[data-theme="light"] .journal-search-clear {
+  background: rgba(15, 23, 42, 0.08);
+  color: #475569;
+}
+
 
 
 

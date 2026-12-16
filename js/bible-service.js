@@ -12,8 +12,9 @@ class BibleService {
     this.schedulesByMonth = new Map();
     this.schedule = null;
     this.rolodex = [];
-    this.preloadedVerses = null;
-    this.preloadedPromise = null;
+    this.preloadedVerses = {};
+    this.verseBundlePromises = new Map();
+    this.loadedVerseMonths = new Set();
     this.memoryCache = new Map();
 
     // Supported translations
@@ -114,23 +115,8 @@ class BibleService {
     const savedMonth = window.devotionStore.getSetting('active_month_key', fallbackDefault);
     this.activeMonthKey = savedMonth;
 
-    // 3. Load active month schedule
+    // 3. Load active month schedule (also triggers per-month preloaded verse bundle)
     await this.loadMonthSchedule(this.activeMonthKey);
-
-    // 4. Load preloaded verses bundle in the background (non-blocking, awaitable by getChapter)
-    this.preloadedPromise = fetch('./data/preloaded_verses.json')
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data) {
-          this.preloadedVerses = data;
-          this.seedPreloadedToIndexedDB();
-        }
-        return data;
-      })
-      .catch(e => {
-        console.warn('Preloaded verses background notice:', e);
-        return null;
-      });
   }
 
   getRandomRolodexVerse() {
@@ -152,10 +138,61 @@ class BibleService {
     return this.schedulesByMonth.get(monthKey) || this.schedule;
   }
 
+  loadMonthVerses(monthKey) {
+    if (!monthKey) return Promise.resolve(null);
+    if (this.verseBundlePromises.has(monthKey)) {
+      return this.verseBundlePromises.get(monthKey);
+    }
+    const p = fetch(`./data/verses/${monthKey}.json`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && typeof data === 'object') {
+          Object.assign(this.preloadedVerses, data);
+          this.loadedVerseMonths.add(monthKey);
+          this.seedPreloadedToIndexedDB(data);
+        }
+        return data;
+      })
+      .catch(e => {
+        console.warn(`Per-month verses bundle notice (${monthKey}):`, e);
+        return null;
+      });
+    this.verseBundlePromises.set(monthKey, p);
+    return p;
+  }
+
+  async ensureAllSchedulesLoaded() {
+    if (!Array.isArray(this.scheduleRegistry)) return;
+    await Promise.all(this.scheduleRegistry.map(async (entry) => {
+      if (!entry || !entry.key || this.schedulesByMonth.has(entry.key)) return;
+      try {
+        const res = await fetch(entry.path || `./data/schedules/${entry.key}.json`);
+        if (res.ok) {
+          const data = await res.json();
+          this.schedulesByMonth.set(entry.key, data);
+        }
+      } catch (e) {}
+    }));
+  }
+
+  getMonthUniqueChapterCount(monthKey = null) {
+    const targetSched = monthKey ? this.getMonthSchedule(monthKey) : this.schedule;
+    if (!targetSched || !Array.isArray(targetSched.days)) return 0;
+    const set = new Set();
+    targetSched.days.forEach(d => {
+      (d.passages || []).forEach(p => {
+        set.add(`${p.bookId}_${p.chapter}`);
+      });
+    });
+    return set.size;
+  }
+
   async loadMonthSchedule(monthKey) {
     if (this.schedulesByMonth.has(monthKey)) {
       this.schedule = this.schedulesByMonth.get(monthKey);
       this.activeMonthKey = monthKey;
+      window.devotionStore.setSetting('active_month_key', monthKey);
+      this.loadMonthVerses(monthKey);
       return this.schedule;
     }
 
@@ -170,36 +207,40 @@ class BibleService {
         this.schedule = data;
         this.activeMonthKey = monthKey;
         window.devotionStore.setSetting('active_month_key', monthKey);
+        this.loadMonthVerses(monthKey);
         return data;
       }
     } catch (e) {
       console.warn(`Could not load schedule for ${monthKey}:`, e);
     }
 
-    // Fallback: load December 2026 or November 2026
+    // Fallback: load December 2026
     if (!this.schedule) {
       try {
         const fb = await fetch('./data/schedules/2026-12.json');
         if (fb.ok) {
           this.schedule = await fb.json();
+          this.schedulesByMonth.set('2026-12', this.schedule);
           this.activeMonthKey = '2026-12';
+          this.loadMonthVerses('2026-12');
         }
       } catch (err) {}
     }
     return this.schedule;
   }
 
-  async seedPreloadedToIndexedDB() {
-    if (!this.preloadedVerses) return;
+  async seedPreloadedToIndexedDB(bundle = null) {
+    const source = bundle || this.preloadedVerses;
+    if (!source) return;
     try {
-      const keys = Object.keys(this.preloadedVerses);
+      const keys = Object.keys(source);
       for (const k of keys) {
         const parts = k.split('_');
         if (parts.length >= 3) {
           const trans = parts[0];
           const book = parts[1];
           const ch = parts[2];
-          window.devotionStore.saveOfflineChapter(trans, book, ch, this.preloadedVerses[k]);
+          window.devotionStore.saveOfflineChapter(trans, book, ch, source[k]);
         }
       }
     } catch (err) {
@@ -212,9 +253,22 @@ class BibleService {
     return this.schedule.days.find(d => d.day === Number(dayNumber)) || null;
   }
 
+  getDayScheduleForDate(dateStr) {
+    if (!dateStr || typeof dateStr !== 'string') return null;
+    const monthKey = dateStr.slice(0, 7);
+    const dayNum = Number(dateStr.slice(-2));
+    const sched = this.schedulesByMonth.get(monthKey);
+    if (sched && Array.isArray(sched.days)) {
+      return sched.days.find(d => d.date === dateStr || d.day === dayNum) || null;
+    }
+    if (this.activeMonthKey === monthKey) {
+      return this.getDaySchedule(dayNum);
+    }
+    return null;
+  }
+
   getDayScheduleByDate(dateStr) {
-    if (!this.schedule || !this.schedule.days) return null;
-    return this.schedule.days.find(d => d.date === dateStr) || null;
+    return this.getDayScheduleForDate(dateStr);
   }
 
   /**
@@ -228,9 +282,10 @@ class BibleService {
       return this.memoryCache.get(cacheKey);
     }
 
-    // Wait for preloaded bundle if still loading on initial startup
-    if (!this.preloadedVerses && this.preloadedPromise) {
-      await this.preloadedPromise;
+    // Wait for active month's verse bundle if still loading on initial startup
+    const activePromise = this.verseBundlePromises.get(this.activeMonthKey);
+    if (activePromise && !this.loadedVerseMonths.has(this.activeMonthKey)) {
+      await activePromise;
     }
 
     // 2. Preloaded bundle in memory

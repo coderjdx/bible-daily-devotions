@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-devotions-v40';
+const CACHE_NAME = 'daily-devotions-v41';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,13 +7,13 @@ const ASSETS_TO_CACHE = [
   './js/app.js',
   './js/store.js',
   './js/bible-service.js',
-  './js/tts-service.js',
   './js/alarm-service.js',
   './data/word_rolodex.json',
   './data/schedules/registry.json',
   './data/schedules/2026-11.json',
   './data/schedules/2026-12.json',
-  './data/preloaded_verses.json',
+  './data/verses/2026-11.json',
+  './data/verses/2026-12.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -42,10 +42,21 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Listen for message from client (e.g. skipWaiting)
+// Listen for messages from client (e.g. skipWaiting, SHOW_NOTIFICATION)
 self.addEventListener('message', (event) => {
-  if (event.data && (event.data === 'SKIP_WAITING' || event.data.action === 'skipWaiting')) {
+  if (!event.data) return;
+  if (event.data === 'SKIP_WAITING' || event.data.action === 'skipWaiting') {
     self.skipWaiting();
+  } else if (event.data.type === 'SHOW_NOTIFICATION') {
+    const title = event.data.title || 'Daily Devotions';
+    const options = {
+      body: event.data.body || '',
+      icon: './icons/icon-192.png',
+      badge: './icons/favicon.png',
+      tag: event.data.tag || 'devotion-alert',
+      data: { url: './' }
+    };
+    event.waitUntil(self.registration.showNotification(title, options));
   }
 });
 
