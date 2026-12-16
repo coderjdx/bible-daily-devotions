@@ -6,7 +6,7 @@
 class DevotionStore {
   constructor() {
     this.dbName = 'DailyDevotionsDB';
-    this.dbVersion = 4;
+    this.dbVersion = 5;
     this.db = null;
     this.initPromise = this.initDB();
   }
@@ -51,6 +51,11 @@ class DevotionStore {
         // Store for Sunday church services: key is date string YYYY-MM-DD
         if (!db.objectStoreNames.contains('sunday_services')) {
           db.createObjectStore('sunday_services', { keyPath: 'date' });
+        }
+
+        // Store for Church special events: key is date string YYYY-MM-DD
+        if (!db.objectStoreNames.contains('special_events')) {
+          db.createObjectStore('special_events', { keyPath: 'date' });
         }
 
         // Store for verse highlights & bookmarks: key is id e.g. `${bookId}_${chapter}_${verse}`
@@ -282,19 +287,19 @@ class DevotionStore {
     return list;
   }
 
-  // --- Sunday Church Services ---
-  _normalizeSundayRecord(rec, dateStr) {
+  // --- Shared Church Service & Special Event Record Helpers ---
+  _normalizeEventRecord(rec, dateStr, includeEventName = false, imgPrefix = 'sunday') {
     if (!rec) return null;
     let images = [];
     if (Array.isArray(rec.images)) {
       images = rec.images.map((img, idx) => ({
-        id: img.id || `sunday_img_${rec.date || dateStr}_${idx}_${Date.now()}`,
+        id: img.id || `${imgPrefix}_img_${rec.date || dateStr}_${idx}_${Date.now()}`,
         dataUrl: img.dataUrl || '',
-        filename: img.filename || `sunday_photo_${idx + 1}.jpg`,
+        filename: img.filename || `${imgPrefix}_photo_${idx + 1}.jpg`,
         timestamp: img.timestamp || rec.updatedAt || new Date().toISOString()
       })).filter(img => Boolean(img.dataUrl));
     }
-    return {
+    const base = {
       date: rec.date || dateStr,
       attended: Boolean(rec.attended),
       title: (rec.title || '').trim(),
@@ -304,36 +309,37 @@ class DevotionStore {
       images,
       updatedAt: rec.updatedAt || new Date().toISOString()
     };
+    if (includeEventName) {
+      base.eventName = (rec.eventName || '').trim();
+    }
+    return base;
   }
 
-  async getSundayService(dateStr) {
+  async _getEventRecord(storeName, lsPrefix, dateStr, includeEventName = false, imgPrefix = 'sunday') {
     try {
-      const store = await this.getStore('sunday_services');
+      const store = await this.getStore(storeName);
       if (store) {
         return new Promise((res) => {
           const req = store.get(dateStr);
-          req.onsuccess = () => res(this._normalizeSundayRecord(req.result, dateStr));
+          req.onsuccess = () => res(this._normalizeEventRecord(req.result, dateStr, includeEventName, imgPrefix));
           req.onerror = () => res(null);
         });
       }
     } catch (e) {
-      console.warn('Fallback getSundayService', e);
+      console.warn(`Fallback get ${storeName}`, e);
     }
-    const val = localStorage.getItem(`sunday_service_${dateStr}`);
+    const val = localStorage.getItem(`${lsPrefix}${dateStr}`);
     if (!val) return null;
     try {
-      return this._normalizeSundayRecord(JSON.parse(val), dateStr);
+      return this._normalizeEventRecord(JSON.parse(val), dateStr, includeEventName, imgPrefix);
     } catch (e) {
       return null;
     }
   }
 
-  async saveSundayService(dateStr, data) {
+  async _saveEventRecord(storeName, lsPrefix, dateStr, data, includeEventName = false) {
     const updatedAt = new Date().toISOString();
-    let images = [];
-    if (Array.isArray(data.images)) {
-      images = data.images.filter(img => img && img.dataUrl);
-    }
+    const images = Array.isArray(data.images) ? data.images.filter(img => img && img.dataUrl) : [];
     const record = {
       date: dateStr,
       attended: Boolean(data.attended),
@@ -344,8 +350,11 @@ class DevotionStore {
       images,
       updatedAt
     };
+    if (includeEventName) {
+      record.eventName = (data.eventName || '').trim();
+    }
     try {
-      const store = await this.getStore('sunday_services', 'readwrite');
+      const store = await this.getStore(storeName, 'readwrite');
       if (store) {
         return new Promise((res) => {
           const req = store.put(record);
@@ -354,24 +363,77 @@ class DevotionStore {
         });
       }
     } catch (e) {
-      console.warn('Fallback saveSundayService', e);
+      console.warn(`Fallback save ${storeName}`, e);
     }
-    localStorage.setItem(`sunday_service_${dateStr}`, JSON.stringify(record));
+    localStorage.setItem(`${lsPrefix}${dateStr}`, JSON.stringify(record));
     return true;
+  }
+
+  async _deleteEventRecord(storeName, lsPrefix, dateStr) {
+    try {
+      const store = await this.getStore(storeName, 'readwrite');
+      if (store) {
+        await new Promise((res) => {
+          const req = store.delete(dateStr);
+          req.onsuccess = req.onerror = () => res(true);
+        });
+      }
+    } catch (e) {
+      console.warn(`Fallback delete ${storeName}`, e);
+    }
+    try {
+      localStorage.removeItem(`${lsPrefix}${dateStr}`);
+    } catch (e) {}
+    return true;
+  }
+
+  async _getAllEventRecords(storeName, lsPrefix, includeEventName = false, imgPrefix = 'sunday') {
+    try {
+      const store = await this.getStore(storeName);
+      if (store) {
+        return await new Promise((res) => {
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const raw = req.result || [];
+            res(raw.map(r => this._normalizeEventRecord(r, r.date, includeEventName, imgPrefix)).filter(Boolean));
+          };
+          req.onerror = () => res([]);
+        });
+      }
+    } catch (e) {
+      console.warn(`Fallback getAll ${storeName}`, e);
+    }
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(lsPrefix)) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key));
+          const norm = this._normalizeEventRecord(parsed, key.replace(lsPrefix, ''), includeEventName, imgPrefix);
+          if (norm) list.push(norm);
+        } catch (e) {}
+      }
+    }
+    return list;
+  }
+
+  // --- Sunday Church Services ---
+  _normalizeSundayRecord(rec, dateStr) {
+    return this._normalizeEventRecord(rec, dateStr, false, 'sunday');
+  }
+
+  async getSundayService(dateStr) {
+    return this._getEventRecord('sunday_services', 'sunday_service_', dateStr, false, 'sunday');
+  }
+
+  async saveSundayService(dateStr, data) {
+    return this._saveEventRecord('sunday_services', 'sunday_service_', dateStr, data, false);
   }
 
   async addSundayServiceImage(dateStr, dataUrl, filename) {
     let rec = await this.getSundayService(dateStr);
     if (!rec) {
-      rec = {
-        date: dateStr,
-        attended: true,
-        title: '',
-        speaker: '',
-        notes: '',
-        tags: [],
-        images: []
-      };
+      rec = { date: dateStr, attended: true, title: '', speaker: '', notes: '', tags: [], images: [] };
     }
     const images = Array.isArray(rec.images) ? [...rec.images] : [];
     images.push({
@@ -394,52 +456,57 @@ class DevotionStore {
   }
 
   async deleteSundayService(dateStr) {
-    try {
-      const store = await this.getStore('sunday_services', 'readwrite');
-      if (store) {
-        await new Promise((res) => {
-          const req = store.delete(dateStr);
-          req.onsuccess = req.onerror = () => res(true);
-        });
-      }
-    } catch (e) {
-      console.warn('Fallback deleteSundayService', e);
-    }
-    try {
-      localStorage.removeItem(`sunday_service_${dateStr}`);
-    } catch (e) {}
-    return true;
+    return this._deleteEventRecord('sunday_services', 'sunday_service_', dateStr);
   }
 
   async getAllSundayServices() {
-    let list = [];
-    try {
-      const store = await this.getStore('sunday_services');
-      if (store) {
-        list = await new Promise((res) => {
-          const req = store.getAll();
-          req.onsuccess = () => {
-            const raw = req.result || [];
-            res(raw.map(r => this._normalizeSundayRecord(r, r.date)).filter(Boolean));
-          };
-          req.onerror = () => res([]);
-        });
-        return list;
-      }
-    } catch (e) {
-      console.warn('Fallback getAllSundayServices', e);
+    return this._getAllEventRecords('sunday_services', 'sunday_service_', false, 'sunday');
+  }
+
+  // --- Church Special Events ---
+  _normalizeSpecialEventRecord(rec, dateStr) {
+    return this._normalizeEventRecord(rec, dateStr, true, 'special');
+  }
+
+  async getSpecialEvent(dateStr) {
+    return this._getEventRecord('special_events', 'special_event_', dateStr, true, 'special');
+  }
+
+  async saveSpecialEvent(dateStr, data) {
+    return this._saveEventRecord('special_events', 'special_event_', dateStr, data, true);
+  }
+
+  async addSpecialEventImage(dateStr, dataUrl, filename) {
+    let rec = await this.getSpecialEvent(dateStr);
+    if (!rec) {
+      rec = { date: dateStr, eventName: '', attended: true, title: '', speaker: '', notes: '', tags: [], images: [] };
     }
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith('sunday_service_')) {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(key));
-          const norm = this._normalizeSundayRecord(parsed, key.replace('sunday_service_', ''));
-          if (norm) list.push(norm);
-        } catch (e) {}
-      }
-    }
-    return list;
+    const images = Array.isArray(rec.images) ? [...rec.images] : [];
+    images.push({
+      id: `special_img_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
+      dataUrl,
+      filename: filename || `special_photo_${images.length + 1}.jpg`,
+      timestamp: new Date().toISOString()
+    });
+    rec.images = images;
+    await this.saveSpecialEvent(dateStr, rec);
+    return rec;
+  }
+
+  async removeSpecialEventImage(dateStr, imageId) {
+    const rec = await this.getSpecialEvent(dateStr);
+    if (!rec) return true;
+    rec.images = (rec.images || []).filter(img => img.id !== imageId);
+    await this.saveSpecialEvent(dateStr, rec);
+    return true;
+  }
+
+  async deleteSpecialEvent(dateStr) {
+    return this._deleteEventRecord('special_events', 'special_event_', dateStr);
+  }
+
+  async getAllSpecialEvents() {
+    return this._getAllEventRecords('special_events', 'special_event_', true, 'special');
   }
 
   // --- Aggregate Tags Query (Devotions + Sunday Services) ---
@@ -467,7 +534,8 @@ class DevotionStore {
     });
 
     const services = await this.getAllSundayServices();
-    services.forEach(s => {
+    const specialEvents = await this.getAllSpecialEvents();
+    [...services, ...specialEvents].forEach(s => {
       if (Array.isArray(s.tags)) {
         s.tags.forEach(t => {
           const clean = t.trim().replace(/^#+/, '');
@@ -977,7 +1045,7 @@ class DevotionStore {
       console.warn('deleteImages error', e);
     }
 
-    // Also clear images from Sunday services in scope
+    // Also clear images from Sunday services and Church special events in scope
     try {
       const services = await this.getAllSundayServices();
       for (const s of services) {
@@ -988,8 +1056,17 @@ class DevotionStore {
           }
         }
       }
+      const events = await this.getAllSpecialEvents();
+      for (const ev of events) {
+        if (!scopeMonth || (ev.date && ev.date.startsWith(scopeMonth))) {
+          if (Array.isArray(ev.images) && ev.images.length > 0) {
+            ev.images = [];
+            await this.saveSpecialEvent(ev.date, ev);
+          }
+        }
+      }
     } catch (e) {
-      console.warn('deleteImages from sunday_services error', e);
+      console.warn('deleteImages from sunday_services/special_events error', e);
     }
 
     for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -1169,6 +1246,35 @@ class DevotionStore {
       }
     } catch (e) {}
 
+    try {
+      const evStore = await this.getStore('special_events', 'readwrite');
+      if (evStore) {
+        if (!scopeMonth) {
+          await new Promise((res) => {
+            const req = evStore.clear();
+            req.onsuccess = req.onerror = () => res(true);
+          });
+        } else {
+          const allEvents = await this.getAllSpecialEvents();
+          for (const ev of allEvents) {
+            if (ev.date && ev.date.startsWith(scopeMonth)) {
+              await this.deleteSpecialEvent(ev.date);
+            }
+          }
+        }
+      }
+    } catch (e) {}
+
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('sunday_service_') || k.startsWith('special_event_'))) {
+        const dStr = k.replace(/^sunday_service_|^special_event_/, '');
+        if (!scopeMonth || dStr.startsWith(scopeMonth)) {
+          localStorage.removeItem(k);
+        }
+      }
+    }
+
     return true;
   }
 
@@ -1205,7 +1311,7 @@ class DevotionStore {
     // Clear all localStorage
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
-      if (k && (k.startsWith('setting_') || k.startsWith('note_') || k.startsWith('img_') || k.startsWith('completion_') || k.startsWith('tts_') || k.startsWith('sunday_service_') || k.startsWith('highlight_'))) {
+      if (k && (k.startsWith('setting_') || k.startsWith('note_') || k.startsWith('img_') || k.startsWith('completion_') || k.startsWith('tts_') || k.startsWith('sunday_service_') || k.startsWith('special_event_') || k.startsWith('highlight_'))) {
         localStorage.removeItem(k);
       }
     }
@@ -1218,6 +1324,7 @@ class DevotionStore {
     const allNotes = await this.getAllNotes();
     const allImages = await this.getAllImages();
     const allSundayServices = await this.getAllSundayServices();
+    const allSpecialEvents = await this.getAllSpecialEvents();
     const allHighlights = await this.getAllHighlights();
     const offlineChapters = await this.countOfflineChapters();
     const ttsAudioCount = await this.countTTSAudio(scopeMonth);
@@ -1240,6 +1347,11 @@ class DevotionStore {
         totalPhotosCount += rec.images.length;
       }
     });
+    filterMonth(allSpecialEvents).forEach(rec => {
+      if (Array.isArray(rec.images)) {
+        totalPhotosCount += rec.images.length;
+      }
+    });
 
     return {
       completionsCount: completions.length,
@@ -1256,6 +1368,7 @@ class DevotionStore {
     const notes = await this.getAllNotes();
     const images = await this.getAllImages();
     const sundayServices = await this.getAllSundayServices();
+    const specialEvents = await this.getAllSpecialEvents();
     const highlights = await this.getAllHighlights();
     const settings = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -1266,13 +1379,14 @@ class DevotionStore {
     }
 
     return {
-      version: 4,
+      version: 5,
       appName: 'Daily Devotions',
       exportedAt: new Date().toISOString(),
       completions,
       notes,
       images,
       sundayServices,
+      specialEvents,
       highlights,
       settings
     };
@@ -1301,11 +1415,18 @@ class DevotionStore {
       }
     }
 
-    // 3. Import sundayServices
+    // 3. Import sundayServices & specialEvents
     if (Array.isArray(imported.sundayServices)) {
       for (const s of imported.sundayServices) {
         if (s.date) {
           await this.saveSundayService(s.date, s);
+        }
+      }
+    }
+    if (Array.isArray(imported.specialEvents)) {
+      for (const ev of imported.specialEvents) {
+        if (ev.date) {
+          await this.saveSpecialEvent(ev.date, ev);
         }
       }
     }

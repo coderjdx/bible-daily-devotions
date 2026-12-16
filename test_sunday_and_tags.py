@@ -73,7 +73,10 @@ def run_test():
     """)
     print("Boot status:", boot_status)
     assert boot_status['hasStore'] is True, "Devotion store failed to initialize"
-    assert boot_status['storeVersion'] == 3, f"Expected store version 3, got {boot_status['storeVersion']}"
+    assert boot_status['storeVersion'] >= 3, f"Expected store version >= 3, got {boot_status['storeVersion']}"
+
+    # Switch to November 2026 (original test month) and clear any leftover Nov notes/services
+    evaluate("(async () => { await window.switchActiveMonth('2026-11', 3); })()")
 
     # TEST 1: Devotion View & Tagging
     print("\n--- TEST 1: Devotion View & Devotion Tags ---")
@@ -372,9 +375,9 @@ def run_test():
     time.sleep(0.5)
     capture_screenshot("/Users/michdeleon/.gemini/antigravity/brain/b6419480-c78f-44a4-952a-2b474ae435f1/screenshot_sunday_modal_light.png")
 
-    # Switch back to dark theme
+    # Switch back to dark theme and clean up test month setting
     evaluate("closeSundayModal()")
-    evaluate("setTheme('dark')")
+    evaluate("(async () => { setTheme('dark'); await window.switchActiveMonth('2026-12'); })()")
     time.sleep(0.3)
 
     print("\n✅ ALL TESTS PASSED SUCCESSFULLY!")

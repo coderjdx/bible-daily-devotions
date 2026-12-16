@@ -283,6 +283,23 @@
               </button>
             </div>
 
+            <!-- Church Special Event Option (Today / Active Devotion Day) -->
+            <div class="devotion-special-event-card" id="devotion-special-event-card">
+              <div class="special-event-banner-left">
+                <span class="special-event-banner-icon">🌟</span>
+                <div class="special-event-banner-meta">
+                  <div class="special-event-title-row">
+                    <span class="special-event-banner-title" id="devotion-special-event-title">Church Special Event</span>
+                    <span class="sunday-attendance-pill" id="devotion-special-event-pill" style="display: none;">✓ Saved</span>
+                  </div>
+                  <div class="special-event-banner-sub" id="devotion-special-event-sub">Add a special service, revival, or church event for this day</div>
+                </div>
+              </div>
+              <button type="button" class="btn-special-event-action" id="btn-devotion-special-event" title="Add or edit a Church Special Event for this day">
+                <span id="btn-devotion-special-event-icon">➕</span> <span id="btn-devotion-special-event-text">Add Event</span>
+              </button>
+            </div>
+
             <!-- Scripture Passage Quick Jump Tabs -->
             <div class="passage-tabs" id="passage-tabs">
               <button class="passage-tab active" data-target="all">All Readings (6)</button>
@@ -476,6 +493,24 @@
               <div class="legend-item">
                 <span class="legend-dot" style="background: rgba(255,255,255,0.2);"></span>
                 <span>Future (Locked)</span>
+              </div>
+              <div class="legend-item">
+                <span style="font-size: 0.78rem; line-height: 1;">⛪</span>
+                <span>Sunday Service</span>
+              </div>
+              <div class="legend-item">
+                <span style="font-size: 0.78rem; line-height: 1;">🌟</span>
+                <span>Special Event</span>
+              </div>
+            </div>
+
+            <!-- Church Special Events List for Active Month -->
+            <div class="cal-special-events-card" id="cal-special-events-card" style="display: none;">
+              <div class="cal-special-events-header">
+                <span>🌟</span> <span>Church Special Events</span>
+              </div>
+              <div class="cal-special-events-list" id="cal-special-events-list">
+                <!-- Dynamically populated -->
               </div>
             </div>
 
@@ -1231,9 +1266,9 @@
         <div class="sheet-handle"></div>
         <div class="sunday-sheet-header">
           <div class="sunday-sheet-header-left">
-            <span class="sunday-sheet-icon">⛪</span>
+            <span class="sunday-sheet-icon" id="sunday-sheet-icon">⛪</span>
             <div>
-              <div class="sunday-sheet-badge">Sunday Church Service</div>
+              <div class="sunday-sheet-badge" id="sunday-sheet-badge">Sunday Church Service</div>
               <div class="sunday-sheet-date" id="sunday-modal-date">Sunday, Nov 8, 2026</div>
             </div>
           </div>
@@ -1241,7 +1276,7 @@
             <div class="notes-autosave-badge" id="sunday-save-badge">
               <span>✓</span> Auto-saved
             </div>
-            <button class="sheet-close-btn" id="btn-close-sunday-modal" title="Close Sunday Service">✕</button>
+            <button class="sheet-close-btn" id="btn-close-sunday-modal" title="Close">✕</button>
           </div>
         </div>
 
@@ -1252,15 +1287,23 @@
               <input type="checkbox" id="sunday-attendance-toggle" class="sunday-attendance-checkbox">
               <span class="sunday-checkbox-custom"></span>
               <div class="sunday-attendance-text">
-                <span class="sunday-attendance-main">I attended Sunday Church Service today</span>
-                <span class="sunday-attendance-sub">Record your presence in worship and mark your calendar</span>
+                <span class="sunday-attendance-main" id="sunday-attendance-main">I attended Sunday Church Service today</span>
+                <span class="sunday-attendance-sub" id="sunday-attendance-sub">Record your presence in worship and mark your calendar</span>
               </div>
             </label>
           </div>
 
+          <!-- Event Name Field (Church Special Event Mode) -->
+          <div class="sunday-field-group" id="special-event-name-group" style="display: none;">
+            <label class="sunday-field-label" for="special-event-name-input">
+              <span>🌟</span> Event Name
+            </label>
+            <input type="text" class="sunday-field-input" id="special-event-name-input" placeholder="e.g. Christmas Candlelight Service, Prayer &amp; Fasting Night..." maxlength="120" autocomplete="off">
+          </div>
+
           <!-- Sermon Title Field -->
           <div class="sunday-field-group">
-            <label class="sunday-field-label" for="sunday-title-input">
+            <label class="sunday-field-label" for="sunday-title-input" id="sunday-title-label">
               <span>📖</span> Sermon Title / Theme
             </label>
             <input type="text" class="sunday-field-input" id="sunday-title-input" placeholder="e.g. Walking in the Spirit (Part 3)..." maxlength="120" autocomplete="off">
@@ -1276,7 +1319,7 @@
 
           <!-- Sermon Notes Field -->
           <div class="sunday-field-group">
-            <label class="sunday-field-label" for="sunday-notes-input">
+            <label class="sunday-field-label" for="sunday-notes-input" id="sunday-notes-label">
               <span>✍️</span> Sermon Notes &amp; Key Takeaways
             </label>
             <textarea class="sunday-notes-textarea" id="sunday-notes-input" rows="7" placeholder="Scripture verses referenced, main takeaways, personal revelations, and life applications..."></textarea>
@@ -1304,7 +1347,7 @@
           <!-- Sunday Service Photos Section -->
           <div class="devotion-image-box sunday-image-box" style="margin-top: 14px;">
             <div class="devotion-image-header" style="display: flex; align-items: center; justify-content: space-between;">
-              <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">📷 Service Photos / Bulletins</span>
+              <span id="sunday-photos-label" style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">📷 Service Photos / Bulletins</span>
               <label class="image-upload-trigger" id="sunday-image-upload-label">
                 <span>➕ Add Photos</span>
                 <input type="file" id="sunday-image-file" accept="image/*" multiple style="display: none;">

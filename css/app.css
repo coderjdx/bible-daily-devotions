@@ -4645,9 +4645,9 @@ input:checked + .slider:before {
 /* Calendar Sunday Attendance Dot */
 .cal-church-dot {
   position: absolute;
-  top: 3px;
-  left: 4px;
-  font-size: 0.7rem;
+  top: 2px;
+  left: 3px;
+  font-size: 0.56rem;
   line-height: 1;
 }
 
@@ -5869,6 +5869,226 @@ input:checked + .slider:before {
 [data-theme="light"] .blessing-verse-ref {
   color: #92400e;
 }
+
+/* ==========================================================================
+   CHURCH SPECIAL EVENT BANNER, CALENDAR MARKER & JOURNAL STYLES
+   ========================================================================== */
+.devotion-special-event-card {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, rgba(245, 158, 11, 0.08) 100%);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.devotion-special-event-card.has-event {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, rgba(245, 158, 11, 0.16) 100%);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.special-event-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.special-event-banner-icon {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.special-event-banner-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.special-event-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.special-event-banner-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.special-event-banner-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.btn-special-event-action {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(109, 40, 217, 0.95));
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(109, 40, 217, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-special-event-action:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.devotion-special-event-card.has-event .btn-special-event-action {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0b0f19;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+}
+
+/* Calendar Special Event Marker (top-right opposite .cal-church-dot) */
+.cal-event-dot {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 0.56rem;
+  line-height: 1;
+}
+
+@media (min-width: 768px) {
+  .cal-church-dot {
+    top: 3px;
+    left: 4px;
+    font-size: 0.72rem;
+  }
+  .cal-event-dot {
+    top: 3px;
+    right: 4px;
+    font-size: 0.72rem;
+  }
+}
+
+.cal-day-cell.has-special-event {
+  border-color: rgba(167, 139, 250, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.35);
+}
+
+.cal-special-events-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-top: 14px;
+}
+
+.cal-special-events-header {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cal-special-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-special-event-item {
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cal-special-event-item:hover {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.cal-special-event-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cal-special-event-date {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+/* Special Event Card in Journal Catalog */
+.journal-entry-card.special-event-entry {
+  border-left: 4px solid #a78bfa;
+  background: linear-gradient(to right, rgba(139, 92, 246, 0.08), var(--bg-card) 28%);
+}
+
+/* Light Mode Overrides */
+[data-theme="light"] .devotion-special-event-card {
+  background: linear-gradient(135deg, #f5f3ff 0%, #fffbeb 100%);
+  border-color: rgba(124, 58, 237, 0.28);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="light"] .devotion-special-event-card.has-event {
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+[data-theme="light"] .special-event-banner-title {
+  color: #1e1b4b;
+}
+
+[data-theme="light"] .special-event-banner-sub {
+  color: #5b21b6;
+}
+
+[data-theme="light"] .cal-day-cell.has-special-event {
+  border-color: rgba(124, 58, 237, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.25);
+}
+
+[data-theme="light"] .cal-special-events-card {
+  background: #ffffff;
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+[data-theme="light"] .cal-special-event-item {
+  background: #f5f3ff;
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+[data-theme="light"] .cal-special-event-name {
+  color: #1e1b4b;
+}
+
+[data-theme="light"] .journal-entry-card.special-event-entry {
+  border-left-color: #7c3aed;
+  background: linear-gradient(to right, #f5f3ff, #ffffff 30%);
+}
+
 
 
 
