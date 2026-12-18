@@ -36,6 +36,10 @@
     activeSundayDateStr: null,   // active date for Sunday/Special Event modal
     specialEventReminderEnabled: false,
     specialEventReminderOffsets: [],
+    futureEventCalYear: 2026,
+    futureEventCalMonth: 12,
+    futureEventSelectedDates: [],
+    futureEventReminderOffsets: ['60'],
     activeMonthKey: '2026-12',
     selectedJournalMonth: '2026-12',
     journalSearchQuery: '',
@@ -363,6 +367,31 @@
     el.sundayImagesGrid = document.getElementById('sunday-images-grid');
     el.sundayImageUploadLabel = document.getElementById('sunday-image-upload-label');
     el.sundayPhotosLabel = document.getElementById('sunday-photos-label');
+
+    // Dedicated Schedule Future Event Modal
+    el.modalFutureEvent = document.getElementById('modal-future-event');
+    el.btnCloseFutureEvent = document.getElementById('btn-close-future-event');
+    el.futureEventNameInput = document.getElementById('future-event-name-input');
+    el.futureEventTimeInput = document.getElementById('future-event-time-input');
+    el.futureEventPeriodBadge = document.getElementById('future-event-period-badge');
+    el.btnFutureCalPrev = document.getElementById('btn-future-cal-prev');
+    el.btnFutureCalNext = document.getElementById('btn-future-cal-next');
+    el.futureCalMonthLabel = document.getElementById('future-cal-month-label');
+    el.futureCalGrid = document.getElementById('future-cal-grid');
+    el.futureSelectedCountLabel = document.getElementById('future-selected-count-label');
+    el.btnFutureClearDates = document.getElementById('btn-future-clear-dates');
+    el.futureSelectedChips = document.getElementById('future-selected-chips');
+    el.futureEventThemeInput = document.getElementById('future-event-theme-input');
+    el.futureEventSpeakerInput = document.getElementById('future-event-speaker-input');
+    el.futureEventNotesInput = document.getElementById('future-event-notes-input');
+    el.futureEventReminderToggle = document.getElementById('future-event-reminder-toggle');
+    el.futureEventReminderOptions = document.getElementById('future-event-reminder-options');
+    el.futureEventReminderChips = document.getElementById('future-event-reminder-chips');
+    el.futureEventNotifNudge = document.getElementById('future-event-notif-nudge');
+    el.btnFutureEnableNotif = document.getElementById('btn-future-enable-notif');
+    el.btnSaveFutureEvent = document.getElementById('btn-save-future-event');
+    el.btnSaveFutureEventText = document.getElementById('btn-save-future-event-text');
+    el.btnFutureExportIcs = document.getElementById('btn-future-export-ics');
 
     // Settings View - Alarms & Notifications
     el.settingsSnoozeCard = document.getElementById('settings-snooze-card');
@@ -1275,11 +1304,16 @@
     if (el.sundayModalDate) {
       el.sundayModalDate.textContent = dateFormatted;
     }
-    if (activeServiceMode === 'special' && el.sundayAttendanceSub) {
-      const isFutureDate = dateStr > getRealTodayDateStr();
-      el.sundayAttendanceSub.textContent = isFutureDate
-        ? 'Upcoming event — check attendance once the day arrives'
-        : 'Record this special gathering and mark your calendar';
+    const isFutureDate = activeServiceMode === 'special' && dateStr > getRealTodayDateStr();
+    if (el.sundayAttendanceCard) {
+      el.sundayAttendanceCard.style.display = isFutureDate ? 'none' : 'block';
+    }
+    if (isFutureDate && el.sundayAttendanceToggle) {
+      el.sundayAttendanceToggle.checked = false;
+      if (el.sundayAttendanceCard) el.sundayAttendanceCard.classList.remove('attended');
+    }
+    if (activeServiceMode === 'special' && el.sundayAttendanceSub && !isFutureDate) {
+      el.sundayAttendanceSub.textContent = 'Record this special gathering and mark your calendar';
     }
   }
 
@@ -1425,12 +1459,14 @@
     const hasData = hasSpecialEventContent(rec);
     modalSessionHadPriorRecord = hasData;
 
-    const attended = Boolean(rec && rec.attended);
+    const isFutureEvent = isSpecial && activeSundayDateStr > getRealTodayDateStr();
+    const attended = isFutureEvent ? false : Boolean(rec && rec.attended);
+    if (el.sundayAttendanceCard) {
+      el.sundayAttendanceCard.style.display = isFutureEvent ? 'none' : 'block';
+      el.sundayAttendanceCard.classList.toggle('attended', attended);
+    }
     if (el.sundayAttendanceToggle) {
       el.sundayAttendanceToggle.checked = attended;
-    }
-    if (el.sundayAttendanceCard) {
-      el.sundayAttendanceCard.classList.toggle('attended', attended);
     }
     if (el.specialEventNameInput) el.specialEventNameInput.value = (rec && rec.eventName) || '';
     if (el.specialEventDateInput) el.specialEventDateInput.value = activeSundayDateStr;
@@ -1492,7 +1528,9 @@
     const eventTime = isSpecial && el.specialEventTimeInput ? el.specialEventTimeInput.value.trim() : '';
     const reminderEnabled = isSpecial && Boolean(el.specialEventReminderToggle && el.specialEventReminderToggle.checked);
     const reminderOffsets = isSpecial ? [...(state.specialEventReminderOffsets || [])] : [];
-    const attended = Boolean(el.sundayAttendanceToggle && el.sundayAttendanceToggle.checked);
+    const attended = (isSpecial && saveDateStr > getRealTodayDateStr())
+      ? false
+      : Boolean(el.sundayAttendanceToggle && el.sundayAttendanceToggle.checked);
     const title = el.sundayTitleInput ? el.sundayTitleInput.value.trim() : '';
     const speaker = el.sundaySpeakerInput ? el.sundaySpeakerInput.value.trim() : '';
     const notes = el.sundayNotesInput ? el.sundayNotesInput.value.trim() : '';
@@ -1559,6 +1597,336 @@
     activeSundayDateStr = null;
     modalSessionOriginalDate = null;
     modalSessionHadPriorRecord = false;
+  }
+
+  // --- Dedicated Future Event Scheduler (Calendar Multi-Select + Day/Night Auto-Labeling) ---
+  function getEventPeriodInfo(hhmm) {
+    let hour = 18;
+    if (hhmm && typeof hhmm === 'string' && hhmm.includes(':')) {
+      const parsed = parseInt(hhmm.split(':')[0], 10);
+      if (!Number.isNaN(parsed)) hour = parsed;
+    }
+    const isNight = hour >= 17;
+    return {
+      isNight,
+      label: isNight ? 'Night' : 'Day',
+      badgeShort: isNight ? 'N' : 'D'
+    };
+  }
+
+  function updateFuturePeriodBadge() {
+    const timeVal = el.futureEventTimeInput ? el.futureEventTimeInput.value : '18:00';
+    const info = getEventPeriodInfo(timeVal);
+    if (el.futureEventPeriodBadge) {
+      el.futureEventPeriodBadge.className = `future-period-badge ${info.isNight ? 'is-night' : 'is-day'}`;
+      el.futureEventPeriodBadge.textContent = info.isNight
+        ? '🌙 Evening (5 PM+) → Auto-labels: Night 1, Night 2…'
+        : '☀️ Daytime (Before 5 PM) → Auto-labels: Day 1, Day 2…';
+    }
+    return info;
+  }
+
+  function updateFutureReminderUI() {
+    const enabled = Boolean(el.futureEventReminderToggle && el.futureEventReminderToggle.checked);
+    if (el.futureEventReminderOptions) {
+      el.futureEventReminderOptions.style.display = enabled ? 'block' : 'none';
+    }
+    if (el.futureEventReminderChips) {
+      el.futureEventReminderChips.querySelectorAll('.reminder-offset-chip').forEach(btn => {
+        const off = String(btn.dataset.offset || '');
+        btn.classList.toggle('active', state.futureEventReminderOffsets.includes(off));
+      });
+    }
+    if (el.futureEventNotifNudge) {
+      const needsWebPerm = !window.AndroidBridge && ('Notification' in window) && Notification.permission !== 'granted';
+      el.futureEventNotifNudge.style.display = (enabled && needsWebPerm) ? 'flex' : 'none';
+    }
+  }
+
+  function renderFutureSelectedSummary() {
+    const selected = [...(state.futureEventSelectedDates || [])].sort();
+    const count = selected.length;
+    const period = updateFuturePeriodBadge();
+    const isMulti = count > 1;
+
+    if (el.futureSelectedCountLabel) {
+      if (count === 0) {
+        el.futureSelectedCountLabel.textContent = 'Tap future dates on the calendar to select';
+      } else if (count === 1) {
+        el.futureSelectedCountLabel.textContent = '1 future date selected';
+      } else {
+        el.futureSelectedCountLabel.textContent = `${count} dates selected (${period.label} 1 – ${period.label} ${count})`;
+      }
+    }
+    if (el.btnFutureClearDates) {
+      el.btnFutureClearDates.style.display = count > 0 ? 'inline-flex' : 'none';
+    }
+    if (el.btnSaveFutureEventText) {
+      if (count === 0) {
+        el.btnSaveFutureEventText.textContent = 'Schedule Event';
+      } else if (count === 1) {
+        el.btnSaveFutureEventText.textContent = 'Schedule Event (1 Date)';
+      } else {
+        el.btnSaveFutureEventText.textContent = `Schedule ${count} ${period.label}s`;
+      }
+    }
+
+    if (!el.futureSelectedChips) return;
+    el.futureSelectedChips.innerHTML = '';
+    if (count === 0) {
+      el.futureSelectedChips.style.display = 'none';
+      return;
+    }
+
+    el.futureSelectedChips.style.display = 'flex';
+    selected.forEach((dateStr, idx) => {
+      const { dateObj } = parseDateParts(dateStr);
+      const shortDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const labelSuffix = isMulti ? ` • ${period.label} ${idx + 1}` : '';
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `future-selected-chip ${period.isNight ? '' : 'is-day-mode'}`;
+      chip.title = `Remove ${dateStr}`;
+      chip.innerHTML = `<span>${escapeHtml(shortDate + labelSuffix)}</span><span>✕</span>`;
+      chip.addEventListener('click', () => {
+        state.futureEventSelectedDates = state.futureEventSelectedDates.filter(d => d !== dateStr);
+        renderFutureEventCalendar();
+      });
+      el.futureSelectedChips.appendChild(chip);
+    });
+  }
+
+  async function renderFutureEventCalendar() {
+    if (!el.futureCalGrid) return;
+    const y = state.futureEventCalYear;
+    const m = state.futureEventCalMonth;
+    const realTodayStr = getRealTodayDateStr();
+    const period = updateFuturePeriodBadge();
+
+    const monthDate = new Date(y, m - 1, 1);
+    if (el.futureCalMonthLabel) {
+      el.futureCalMonthLabel.textContent = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    }
+
+    const allEvents = (await window.devotionStore.getAllSpecialEvents()) || [];
+    const existingSet = new Set(allEvents.filter(hasSpecialEventContent).map(ev => ev.date));
+
+    el.futureCalGrid.innerHTML = '';
+    const startDow = monthDate.getDay();
+    const daysInMonth = new Date(y, m, 0).getDate();
+
+    for (let i = 0; i < startDow; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'future-cal-empty';
+      el.futureCalGrid.appendChild(empty);
+    }
+
+    const selected = [...(state.futureEventSelectedDates || [])].sort();
+    const isMulti = selected.length > 1;
+    const mKey = `${y}-${String(m).padStart(2, '0')}`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dStr = `${mKey}-${String(d).padStart(2, '0')}`;
+      const isPastOrToday = dStr <= realTodayStr;
+      const selIdx = selected.indexOf(dStr);
+      const isSelected = selIdx >= 0;
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'future-cal-cell';
+      cell.dataset.date = dStr;
+      if (isPastOrToday) {
+        cell.classList.add('past-disabled');
+        cell.disabled = true;
+      }
+      if (isSelected) {
+        cell.classList.add('selected');
+        if (!period.isNight) cell.classList.add('is-day-mode');
+      }
+
+      const miniBadge = isSelected ? (isMulti ? `${period.badgeShort}${selIdx + 1}` : '✓') : '';
+      const hasExisting = existingSet.has(dStr);
+
+      cell.innerHTML = `
+        ${hasExisting ? '<span class="future-cal-existing-dot" title="Existing special event">🌟</span>' : ''}
+        <span class="future-cal-num">${d}</span>
+        ${miniBadge ? `<span class="future-cal-cell-badge">${miniBadge}</span>` : ''}
+      `;
+
+      if (!isPastOrToday) {
+        cell.addEventListener('click', () => {
+          const existsIdx = state.futureEventSelectedDates.indexOf(dStr);
+          if (existsIdx >= 0) {
+            state.futureEventSelectedDates.splice(existsIdx, 1);
+          } else {
+            state.futureEventSelectedDates.push(dStr);
+            state.futureEventSelectedDates.sort();
+          }
+          renderFutureEventCalendar();
+        });
+      }
+
+      el.futureCalGrid.appendChild(cell);
+    }
+
+    renderFutureSelectedSummary();
+  }
+
+  async function openFutureEventModal() {
+    const now = new Date();
+    state.futureEventCalYear = now.getFullYear();
+    state.futureEventCalMonth = now.getMonth() + 1;
+    state.futureEventSelectedDates = [];
+    state.futureEventReminderOffsets = ['60'];
+
+    if (el.futureEventNameInput) el.futureEventNameInput.value = '';
+    if (el.futureEventTimeInput) el.futureEventTimeInput.value = '18:00';
+    if (el.futureEventThemeInput) el.futureEventThemeInput.value = '';
+    if (el.futureEventSpeakerInput) el.futureEventSpeakerInput.value = '';
+    if (el.futureEventNotesInput) el.futureEventNotesInput.value = '';
+    if (el.futureEventReminderToggle) el.futureEventReminderToggle.checked = true;
+
+    updateFuturePeriodBadge();
+    updateFutureReminderUI();
+    await renderFutureEventCalendar();
+
+    if (el.modalFutureEvent) {
+      el.modalFutureEvent.classList.add('active');
+    }
+    if (el.futureEventNameInput) {
+      setTimeout(() => el.futureEventNameInput.focus(), 200);
+    }
+  }
+
+  function closeFutureEventModal() {
+    if (el.modalFutureEvent) {
+      el.modalFutureEvent.classList.remove('active');
+    }
+  }
+
+  async function saveFutureEvents() {
+    const baseName = el.futureEventNameInput ? el.futureEventNameInput.value.trim() : '';
+    const dates = [...(state.futureEventSelectedDates || [])].sort();
+
+    if (!baseName) {
+      showToast('Please enter an Event Name first');
+      if (el.futureEventNameInput) el.futureEventNameInput.focus();
+      return;
+    }
+    if (dates.length === 0) {
+      showToast('Tap one or more future dates on the calendar');
+      return;
+    }
+
+    const eventTime = (el.futureEventTimeInput && el.futureEventTimeInput.value) || '18:00';
+    const title = el.futureEventThemeInput ? el.futureEventThemeInput.value.trim() : '';
+    const speaker = el.futureEventSpeakerInput ? el.futureEventSpeakerInput.value.trim() : '';
+    const notes = el.futureEventNotesInput ? el.futureEventNotesInput.value.trim() : '';
+    const reminderEnabled = Boolean(el.futureEventReminderToggle && el.futureEventReminderToggle.checked);
+    const reminderOffsets = [...(state.futureEventReminderOffsets || [])];
+
+    const period = getEventPeriodInfo(eventTime);
+    const isMulti = dates.length > 1;
+    const seriesId = isMulti ? `series_${Date.now()}` : '';
+
+    for (let idx = 0; idx < dates.length; idx++) {
+      const dateStr = dates[idx];
+      const existing = await window.devotionStore.getSpecialEvent(dateStr);
+      const images = (existing && Array.isArray(existing.images)) ? existing.images : [];
+      const tags = (existing && Array.isArray(existing.tags)) ? existing.tags : [];
+      const dayLabel = isMulti ? `${period.label} ${idx + 1}` : '';
+      const fullEventName = isMulti ? `${baseName} — ${dayLabel}` : baseName;
+
+      await window.devotionStore.saveSpecialEvent(dateStr, {
+        eventName: fullEventName,
+        seriesId,
+        seriesName: isMulti ? baseName : '',
+        dayLabel,
+        eventTime,
+        reminderEnabled,
+        reminderOffsets,
+        attended: false,
+        title,
+        speaker,
+        notes,
+        tags,
+        images
+      });
+    }
+
+    if (window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
+      window.alarmService.syncAndroidEventReminders();
+    }
+
+    await updateHomeSpecialEventsCard();
+    if (state.activeView === 'calendar') renderCalendar();
+    if (state.activeView === 'journal') renderJournal();
+    closeFutureEventModal();
+
+    showToast(isMulti
+      ? `Scheduled ${dates.length}-${period.label.toLowerCase()} event (${period.label} 1–${dates.length})! 🌟`
+      : 'Future event scheduled with reminder! 🌟');
+  }
+
+  function exportFutureEventsIcs() {
+    const baseName = (el.futureEventNameInput && el.futureEventNameInput.value.trim()) || 'Church Special Event';
+    const dates = [...(state.futureEventSelectedDates || [])].sort();
+    if (dates.length === 0) {
+      showToast('Select at least one future date to export');
+      return;
+    }
+    const eventTime = (el.futureEventTimeInput && el.futureEventTimeInput.value) || '18:00';
+    const title = el.futureEventThemeInput ? el.futureEventThemeInput.value.trim() : '';
+    const speaker = el.futureEventSpeakerInput ? el.futureEventSpeakerInput.value.trim() : '';
+    const notes = el.futureEventNotesInput ? el.futureEventNotesInput.value.trim() : '';
+    const reminderEnabled = Boolean(el.futureEventReminderToggle && el.futureEventReminderToggle.checked);
+    const reminderOffsets = [...(state.futureEventReminderOffsets || [])];
+    const period = getEventPeriodInfo(eventTime);
+    const isMulti = dates.length > 1;
+
+    const vevents = dates.map((dStr, idx) => {
+      const dayLabel = isMulti ? `${period.label} ${idx + 1}` : '';
+      const fullName = isMulti ? `${baseName} — ${dayLabel}` : baseName;
+      const single = buildSpecialEventIcs({
+        date: dStr,
+        eventTime,
+        eventName: fullName,
+        title,
+        speaker,
+        notes,
+        reminderEnabled,
+        reminderOffsets
+      });
+      const startIdx = single.indexOf('BEGIN:VEVENT');
+      const endIdx = single.indexOf('END:VCALENDAR');
+      return single.slice(startIdx, endIdx).trim();
+    });
+
+    const multiIcs = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Daily Devotions//Church Special Event//EN',
+      ...vevents,
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const slug = baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'church-event';
+    const filename = `${slug}-${dates[0]}.ics`;
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(multiIcs, filename, 'text/calendar');
+    } else {
+      const blob = new Blob([multiIcs], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${dates.length} event date(s) (.ics)! 📆`);
+    }
   }
 
   function openJournalSheet() {
@@ -2001,8 +2369,89 @@
     }
     if (el.btnHomeAddFutureEvent) {
       el.btnHomeAddFutureEvent.addEventListener('click', () => {
-        openSpecialEventModal(getOffsetDateStr(1), { isFuturePreset: true });
+        openFutureEventModal();
       });
+    }
+
+    // Dedicated Future Event Calendar Scheduler Listeners
+    if (el.btnCloseFutureEvent) {
+      el.btnCloseFutureEvent.addEventListener('click', closeFutureEventModal);
+    }
+    if (el.modalFutureEvent) {
+      el.modalFutureEvent.addEventListener('click', (e) => {
+        if (e.target === el.modalFutureEvent) closeFutureEventModal();
+      });
+    }
+    if (el.btnFutureCalPrev) {
+      el.btnFutureCalPrev.addEventListener('click', () => {
+        state.futureEventCalMonth -= 1;
+        if (state.futureEventCalMonth < 1) {
+          state.futureEventCalMonth = 12;
+          state.futureEventCalYear -= 1;
+        }
+        renderFutureEventCalendar();
+      });
+    }
+    if (el.btnFutureCalNext) {
+      el.btnFutureCalNext.addEventListener('click', () => {
+        state.futureEventCalMonth += 1;
+        if (state.futureEventCalMonth > 12) {
+          state.futureEventCalMonth = 1;
+          state.futureEventCalYear += 1;
+        }
+        renderFutureEventCalendar();
+      });
+    }
+    if (el.btnFutureClearDates) {
+      el.btnFutureClearDates.addEventListener('click', () => {
+        state.futureEventSelectedDates = [];
+        renderFutureEventCalendar();
+      });
+    }
+    if (el.futureEventTimeInput) {
+      const onFutureTimeChanged = () => {
+        updateFuturePeriodBadge();
+        renderFutureEventCalendar();
+      };
+      el.futureEventTimeInput.addEventListener('change', onFutureTimeChanged);
+      el.futureEventTimeInput.addEventListener('input', onFutureTimeChanged);
+    }
+    if (el.futureEventReminderToggle) {
+      el.futureEventReminderToggle.addEventListener('change', () => {
+        if (el.futureEventReminderToggle.checked && state.futureEventReminderOffsets.length === 0) {
+          state.futureEventReminderOffsets = ['60'];
+        }
+        updateFutureReminderUI();
+      });
+    }
+    if (el.futureEventReminderChips) {
+      el.futureEventReminderChips.querySelectorAll('.reminder-offset-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const offset = String(btn.dataset.offset || '');
+          if (!offset) return;
+          const idx = state.futureEventReminderOffsets.indexOf(offset);
+          if (idx >= 0) {
+            state.futureEventReminderOffsets.splice(idx, 1);
+          } else {
+            state.futureEventReminderOffsets.push(offset);
+          }
+          updateFutureReminderUI();
+        });
+      });
+    }
+    if (el.btnFutureEnableNotif) {
+      el.btnFutureEnableNotif.addEventListener('click', async () => {
+        const perm = await window.alarmService.requestNotificationPermission();
+        updateNotifPermBadge(perm);
+        updateFutureReminderUI();
+        showToast(perm === 'granted' ? 'Event notifications enabled! 🔔' : 'Please allow notifications in browser settings');
+      });
+    }
+    if (el.btnSaveFutureEvent) {
+      el.btnSaveFutureEvent.addEventListener('click', saveFutureEvents);
+    }
+    if (el.btnFutureExportIcs) {
+      el.btnFutureExportIcs.addEventListener('click', exportFutureEventsIcs);
     }
 
     // Special Event Date / Time / Reminder Controls
@@ -2015,7 +2464,7 @@
         const oldDate = activeSundayDateStr;
         const eventName = el.specialEventNameInput ? el.specialEventNameInput.value.trim() : '';
         const eventTime = el.specialEventTimeInput ? el.specialEventTimeInput.value.trim() : '';
-        const attended = Boolean(el.sundayAttendanceToggle && el.sundayAttendanceToggle.checked);
+        const attended = (newDate > getRealTodayDateStr()) ? false : Boolean(el.sundayAttendanceToggle && el.sundayAttendanceToggle.checked);
         const title = el.sundayTitleInput ? el.sundayTitleInput.value.trim() : '';
         const speaker = el.sundaySpeakerInput ? el.sundaySpeakerInput.value.trim() : '';
         const notes = el.sundayNotesInput ? el.sundayNotesInput.value.trim() : '';
@@ -2705,7 +3154,9 @@
     // Global keyboard Escape key to close modals
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (el.modalSundayService && el.modalSundayService.classList.contains('active')) {
+        if (el.modalFutureEvent && el.modalFutureEvent.classList.contains('active')) {
+          closeFutureEventModal();
+        } else if (el.modalSundayService && el.modalSundayService.classList.contains('active')) {
           closeSundayModal();
         } else if (el.modalJournalEntry && el.modalJournalEntry.classList.contains('active')) {
           closeJournalEntryModal();
@@ -6212,6 +6663,8 @@
   window.openSundayModal = openSundayModal;
   window.openSpecialEventModal = openSpecialEventModal;
   window.closeSundayModal = closeSundayModal;
+  window.openFutureEventModal = openFutureEventModal;
+  window.closeFutureEventModal = closeFutureEventModal;
   window.openCardGenerator = openCardGenerator;
   window.closeCardGenerator = closeCardGenerator;
   window.drawScriptureCard = drawScriptureCard;

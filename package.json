@@ -1,6 +1,6 @@
 {
   "name": "daily-devotions",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Daily Devotions - Installable PWA with Scripture, S.O.A.P. Journal, Catalog, Gallery, Alarms, and Offline Support",
   "main": "index.html",
   "scripts": {

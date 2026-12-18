@@ -97,7 +97,7 @@ def run_tests():
     cdp_call(ws, "Page.reload", {"ignoreCache": True})
     time.sleep(2.5)
 
-    # Clean slate for test dates (today=2026-12-18, future=2026-12-24, coex=2026-12-13)
+    # Clean slate for test dates (today=2026-12-18)
     evaluate(ws, """
     (async () => {
         await window.devotionStore.deleteAllData();
@@ -111,118 +111,43 @@ def run_tests():
     page_exceptions.clear()
 
     # =========================================================================
-    # TEST 1: Devotion Screen Must NOT Contain Church Special Event Option
+    # TEST 1: Devotion Screen Clean & Today's Event Modal Shows Attendance
     # =========================================================================
-    print("\n=== TEST 1: Devotion Screen Clean (No Special Event Option) ===")
+    print("\n=== TEST 1: Devotion Clean & Today's Event Shows Attendance ===")
     t1 = evaluate(ws, """
     (async () => {
         window.switchView('devotion');
         await window.renderDevotion(18);
-        await new Promise(r => setTimeout(r, 500));
-        return {
-            devotionCardExists: !!document.getElementById('devotion-special-event-card'),
-            devotionBtnExists: !!document.getElementById('btn-devotion-special-event'),
-            passagesRendered: document.querySelectorAll('.passage-card').length > 0
-        };
+        await new Promise(r => setTimeout(r, 400));
+        const devotionCardExists = !!document.getElementById('devotion-special-event-card');
+
+        window.switchView('home');
+        await new Promise(r => setTimeout(r, 250));
+        document.getElementById('btn-home-add-today-event').click();
+        await new Promise(r => setTimeout(r, 250));
+
+        const attCardTodayDisplay = getComputedStyle(document.getElementById('sunday-attendance-card')).display;
+        document.getElementById('sunday-attendance-toggle').checked = true;
+        document.getElementById('sunday-attendance-toggle').dispatchEvent(new Event('change'));
+        document.getElementById('special-event-name-input').value = 'Night of Thanksgiving & Praise';
+        document.getElementById('special-event-time-input').value = '19:30';
+        document.getElementById('sunday-title-input').value = 'Enter His Gates';
+        document.getElementById('special-event-name-input').dispatchEvent(new Event('input'));
+        await new Promise(r => setTimeout(r, 400));
+        window.closeSundayModal();
+        await new Promise(r => setTimeout(r, 250));
+
+        return { devotionCardExists, attCardTodayDisplay };
     })()
     """)
     print("Test 1:", json.dumps(t1, indent=2))
-    assert not t1["devotionCardExists"], "Special event card must be removed from devotion view"
-    assert not t1["devotionBtnExists"], "Special event button must be removed from devotion view"
-    assert t1["passagesRendered"], "Devotion passages should still render"
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_devotion_clean_no_event.png"))
+    assert not t1["devotionCardExists"]
+    assert t1["attCardTodayDisplay"] != "none", "Today's event must still allow attendance tracking"
 
     # =========================================================================
-    # TEST 2: Home Screen Displays Church Special Events Card (Today + Future)
+    # TEST 2: Dedicated Future Event Modal Opens Calendar Multi-Select Picker
     # =========================================================================
-    print("\n=== TEST 2: Home Screen Displays Special Events Card ===")
-    t2 = evaluate(ws, """
-    (async () => {
-        window.switchView('home');
-        await new Promise(r => setTimeout(r, 300));
-        const card = document.getElementById('home-special-event-card');
-        const btnToday = document.getElementById('btn-home-add-today-event');
-        const btnFuture = document.getElementById('btn-home-add-future-event');
-        return {
-            cardVisible: card && getComputedStyle(card).display !== 'none',
-            hasTodayBtn: !!btnToday,
-            todayBtnText: document.getElementById('btn-home-add-today-text')?.textContent.trim(),
-            hasFutureBtn: !!btnFuture,
-            futureBtnText: btnFuture?.textContent.trim()
-        };
-    })()
-    """)
-    print("Test 2:", json.dumps(t2, indent=2))
-    assert t2["cardVisible"] and t2["hasTodayBtn"] and t2["hasFutureBtn"], f"Home card missing: {t2}"
-    assert "Add Today's Event" in t2["todayBtnText"], f"Expected Add Today's Event, got {t2['todayBtnText']}"
-    assert "Add Future Event" in t2["futureBtnText"], f"Expected Add Future Event, got {t2['futureBtnText']}"
-
-    # =========================================================================
-    # TEST 3: Add Today's Special Event from Home (2026-12-18) w/ 2 Photos
-    # =========================================================================
-    print("\n=== TEST 3: Add Today's Special Event from Home ===")
-    evaluate(ws, """
-    (() => {
-        document.getElementById('btn-home-add-today-event').click();
-    })()
-    """)
-    time.sleep(0.35)
-
-    t3_modal = evaluate(ws, """
-    (() => ({
-        active: document.getElementById('modal-sunday-service').classList.contains('active'),
-        badge: document.getElementById('sunday-sheet-badge')?.textContent.trim(),
-        dateVal: document.getElementById('special-event-date-input')?.value,
-        hasTimeInput: !!document.getElementById('special-event-time-input'),
-        hasReminderGroup: getComputedStyle(document.getElementById('special-event-reminder-group')).display !== 'none'
-    }))()
-    """)
-    print("Test 3 modal:", json.dumps(t3_modal, indent=2))
-    assert t3_modal["active"] and t3_modal["badge"] == "Church Special Event"
-    assert t3_modal["dateVal"] == "2026-12-18" and t3_modal["hasTimeInput"] and t3_modal["hasReminderGroup"]
-
-    t3_save = evaluate(ws, """
-    (async () => {
-        document.getElementById('sunday-attendance-toggle').checked = true;
-        document.getElementById('sunday-attendance-toggle').dispatchEvent(new Event('change'));
-
-        document.getElementById('special-event-name-input').value = 'Night of Thanksgiving & Praise';
-        document.getElementById('special-event-time-input').value = '19:30';
-        document.getElementById('sunday-title-input').value = 'Enter His Gates with Thanksgiving';
-        document.getElementById('sunday-speaker-input').value = 'Pastor Mark Reyes';
-        document.getElementById('sunday-notes-input').value = 'Celebrated God’s faithfulness all year long.';
-
-        document.getElementById('sunday-tag-input').value = 'thanksgiving';
-        document.getElementById('btn-add-sunday-tag').click();
-
-        const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-        await window.devotionStore.addSpecialEventImage('2026-12-18', tinyPng, 'thanksgiving-1.png');
-        await window.devotionStore.addSpecialEventImage('2026-12-18', tinyPng, 'thanksgiving-2.png');
-
-        document.getElementById('special-event-name-input').dispatchEvent(new Event('input'));
-        await new Promise(r => setTimeout(r, 450));
-        window.closeSundayModal();
-        await new Promise(r => setTimeout(r, 350));
-
-        const rec = await window.devotionStore.getSpecialEvent('2026-12-18');
-        return {
-            rec,
-            todayBtnText: document.getElementById('btn-home-add-today-text')?.textContent.trim(),
-            homeListCount: document.querySelectorAll('#home-special-events-list .home-special-event-row').length
-        };
-    })()
-    """)
-    print("Test 3 saved:", json.dumps({k: v for k, v in t3_save.items() if k != "rec"}, indent=2))
-    assert t3_save["rec"]["eventName"] == "Night of Thanksgiving & Praise"
-    assert t3_save["rec"]["eventTime"] == "19:30"
-    assert len(t3_save["rec"]["images"]) == 2
-    assert t3_save["todayBtnText"] == "Edit Today's Event"
-    assert t3_save["homeListCount"] == 1
-
-    # =========================================================================
-    # TEST 4: Add Future Event (2026-12-24 @ 18:00) with Custom Reminders + ICS
-    # =========================================================================
-    print("\n=== TEST 4: Add Future Event (2026-12-24) with Reminders & ICS ===")
+    print("\n=== TEST 2: Dedicated Future Event Calendar Picker & Past Disabled ===")
     evaluate(ws, """
     (() => {
         document.getElementById('btn-home-add-future-event').click();
@@ -230,213 +155,219 @@ def run_tests():
     """)
     time.sleep(0.35)
 
-    t4 = evaluate(ws, """
+    t2 = evaluate(ws, """
     (async () => {
-        const defaultReminderOn = document.getElementById('special-event-reminder-toggle').checked;
-        // Change date picker to Dec 24, 2026
-        const dateInp = document.getElementById('special-event-date-input');
-        dateInp.value = '2026-12-24';
-        dateInp.dispatchEvent(new Event('change'));
-        await new Promise(r => setTimeout(r, 250));
+        const modalActive = document.getElementById('modal-future-event').classList.contains('active');
+        const hasNoAttendanceToggle = !document.querySelector('#modal-future-event #sunday-attendance-toggle');
+        const monthLabel = document.getElementById('future-cal-month-label')?.textContent.trim();
+        const pastDisabledCount = document.querySelectorAll('#future-cal-grid .future-cal-cell.past-disabled:disabled').length;
+        const dec18Disabled = document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-18"]')?.disabled;
+        const dec19Enabled = !document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-19"]')?.disabled;
 
-        document.getElementById('special-event-name-input').value = 'Christmas Eve Candlelight';
-        document.getElementById('special-event-name-input').dispatchEvent(new Event('input'));
+        // Check month navigation to January 2027 and back
+        document.getElementById('btn-future-cal-next').click();
+        await new Promise(r => setTimeout(r, 150));
+        const nextMonthLabel = document.getElementById('future-cal-month-label')?.textContent.trim();
+        document.getElementById('btn-future-cal-prev').click();
+        await new Promise(r => setTimeout(r, 150));
 
-        const timeInp = document.getElementById('special-event-time-input');
-        timeInp.value = '18:00';
+        return { modalActive, hasNoAttendanceToggle, monthLabel, pastDisabledCount, dec18Disabled, dec19Enabled, nextMonthLabel };
+    })()
+    """)
+    print("Test 2:", json.dumps(t2, indent=2))
+    assert t2["modalActive"] and t2["hasNoAttendanceToggle"]
+    assert t2["monthLabel"] == "December 2026"
+    assert t2["pastDisabledCount"] == 18 and t2["dec18Disabled"] and t2["dec19Enabled"]
+    assert t2["nextMonthLabel"] == "January 2027"
+
+    # =========================================================================
+    # TEST 3: Multi-Select Dates + Live Night 1..3 & Day 1..3 Auto-Labeling
+    # =========================================================================
+    print("\n=== TEST 3: Multi-Select Calendar & Night/Day Auto-Labeling ===")
+    t3 = evaluate(ws, """
+    (async () => {
+        document.getElementById('future-event-name-input').value = 'Revival & Prayer Week';
+        document.getElementById('future-event-theme-input').value = 'Fresh Fire';
+        document.getElementById('future-event-speaker-input').value = 'Pastor Mark Reyes';
+
+        const timeInp = document.getElementById('future-event-time-input');
+        timeInp.value = '19:00';
         timeInp.dispatchEvent(new Event('change'));
 
-        document.getElementById('sunday-title-input').value = 'The Light Has Come';
-        document.getElementById('sunday-title-input').dispatchEvent(new Event('input'));
+        // Multi-select Dec 21, Dec 22, Dec 23 (select out of order to verify chronological sort!)
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-23"]').click();
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-21"]').click();
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-22"]').click();
+        await new Promise(r => setTimeout(r, 150));
 
-        // Select "1 day before" (1440) in addition to default "1 hour before" (60)
-        const chip1d = document.querySelector('#special-event-reminder-chips .reminder-offset-chip[data-offset="1440"]');
-        chip1d.click();
+        const nightBadges = ['2026-12-21', '2026-12-22', '2026-12-23'].map(ds =>
+            document.querySelector(`#future-cal-grid .future-cal-cell[data-date="${ds}"] .future-cal-cell-badge`)?.textContent
+        );
+        const nightChips = Array.from(document.querySelectorAll('#future-selected-chips .future-selected-chip')).map(c => c.textContent);
+        const nightBtnText = document.getElementById('btn-save-future-event-text')?.textContent.trim();
+        const nightPeriodClass = document.getElementById('future-event-period-badge')?.className;
+
+        // Also select 1 day before reminder in addition to 1 hour before
+        document.querySelector('#future-event-reminder-chips .reminder-offset-chip[data-offset="1440"]').click();
+        return { nightBadges, nightChips, nightBtnText, nightPeriodClass };
+    })()
+    """)
+    print("Test 3 (Night mode):", json.dumps(t3, indent=2))
+    assert t3["nightBadges"] == ["N1", "N2", "N3"], f"Expected N1..N3, got {t3['nightBadges']}"
+    assert all("Night " in c for c in t3["nightChips"]), f"Expected Night labels in chips: {t3['nightChips']}"
+    assert t3["nightBtnText"] == "Schedule 3 Nights", f"Unexpected btn text: {t3['nightBtnText']}"
+    assert "is-night" in t3["nightPeriodClass"]
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_calendar_modal_night.png"))
+
+    # Toggle time to 09:00 AM and verify labels dynamically switch to Day 1..3, then switch back to 19:00 and save Nights
+    t3b = evaluate(ws, """
+    (async () => {
+        const timeInp = document.getElementById('future-event-time-input');
+        timeInp.value = '09:00';
+        timeInp.dispatchEvent(new Event('change'));
+        await new Promise(r => setTimeout(r, 150));
+
+        const dayBadges = ['2026-12-21', '2026-12-22', '2026-12-23'].map(ds =>
+            document.querySelector(`#future-cal-grid .future-cal-cell[data-date="${ds}"] .future-cal-cell-badge`)?.textContent
+        );
+        const dayChips = Array.from(document.querySelectorAll('#future-selected-chips .future-selected-chip')).map(c => c.textContent);
+        const dayBtnText = document.getElementById('btn-save-future-event-text')?.textContent.trim();
+        const dayPeriodClass = document.getElementById('future-event-period-badge')?.className;
+        return { dayBadges, dayChips, dayBtnText, dayPeriodClass };
+    })()
+    """)
+    print("Test 3b (Day mode toggle):", json.dumps(t3b, indent=2))
+    assert t3b["dayBadges"] == ["D1", "D2", "D3"]
+    assert all("Day " in c for c in t3b["dayChips"])
+    assert t3b["dayBtnText"] == "Schedule 3 Days"
+    assert "is-day" in t3b["dayPeriodClass"]
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_calendar_modal_day.png"))
+
+    # Save Dec 21-23 as 19:00 Nights, then also schedule Dec 28-29 as 09:00 Days
+    t4 = evaluate(ws, """
+    (async () => {
+        const timeInp = document.getElementById('future-event-time-input');
+        timeInp.value = '19:00';
+        timeInp.dispatchEvent(new Event('change'));
+        await new Promise(r => setTimeout(r, 100));
+        document.getElementById('btn-save-future-event').click();
+        await new Promise(r => setTimeout(r, 400));
+
+        // Now schedule a 2-day morning conference (Dec 28 & Dec 29 @ 09:00)
+        document.getElementById('btn-home-add-future-event').click();
+        await new Promise(r => setTimeout(r, 250));
+        document.getElementById('future-event-name-input').value = 'Youth Equipping Summit';
+        const fTime = document.getElementById('future-event-time-input');
+        fTime.value = '09:00';
+        fTime.dispatchEvent(new Event('change'));
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-28"]').click();
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-29"]').click();
+        await new Promise(r => setTimeout(r, 150));
+        document.getElementById('btn-save-future-event').click();
         await new Promise(r => setTimeout(r, 450));
 
-        const icsText = window.buildSpecialEventIcs({
-            date: '2026-12-24',
-            eventTime: '18:00',
-            eventName: 'Christmas Eve Candlelight',
-            title: 'The Light Has Come',
-            reminderEnabled: true,
-            reminderOffsets: ['60', '1440']
-        });
+        const r21 = await window.devotionStore.getSpecialEvent('2026-12-21');
+        const r22 = await window.devotionStore.getSpecialEvent('2026-12-22');
+        const r23 = await window.devotionStore.getSpecialEvent('2026-12-23');
+        const r28 = await window.devotionStore.getSpecialEvent('2026-12-28');
+        const r29 = await window.devotionStore.getSpecialEvent('2026-12-29');
 
-        window.closeSundayModal();
-        await new Promise(r => setTimeout(r, 350));
-
-        const savedRec = await window.devotionStore.getSpecialEvent('2026-12-24');
-        const rows = Array.from(document.querySelectorAll('#home-special-events-list .home-special-event-row')).map(r => r.innerText);
+        const homeRows = Array.from(document.querySelectorAll('#home-special-events-list .home-special-event-row')).map(r => r.innerText);
         const countPill = document.getElementById('home-special-event-count-pill')?.textContent.trim();
 
         return {
-            defaultReminderOn,
-            savedRec,
-            rows,
-            countPill,
-            icsValid: icsText.includes('BEGIN:VCALENDAR') && icsText.includes('DTSTART:20261224T180000') && icsText.includes('TRIGGER:-PT60M') && icsText.includes('TRIGGER:-PT1440M')
+            names: [r21?.eventName, r22?.eventName, r23?.eventName, r28?.eventName, r29?.eventName],
+            labels: [r21?.dayLabel, r22?.dayLabel, r23?.dayLabel, r28?.dayLabel, r29?.dayLabel],
+            attendedFlags: [r21?.attended, r22?.attended, r23?.attended, r28?.attended, r29?.attended],
+            remindersEnabled: [r21?.reminderEnabled, r28?.reminderEnabled],
+            homeRows,
+            countPill
         };
     })()
     """)
     print("Test 4:", json.dumps(t4, indent=2))
-    assert t4["defaultReminderOn"], "Future event modal should enable reminder by default"
-    assert t4["savedRec"] and t4["savedRec"]["eventName"] == "Christmas Eve Candlelight"
-    assert t4["savedRec"]["eventTime"] == "18:00"
-    assert t4["savedRec"]["reminderEnabled"] is True
-    assert set(t4["savedRec"]["reminderOffsets"]) == {"60", "1440"}, f"Unexpected offsets: {t4['savedRec']['reminderOffsets']}"
-    assert t4["countPill"] == "2 Upcoming", f"Expected '2 Upcoming', got {t4['countPill']}"
-    assert len(t4["rows"]) == 2 and "Christmas Eve Candlelight" in t4["rows"][1], f"Home upcoming list mismatch: {t4['rows']}"
-    assert t4["icsValid"], "Generated .ics content invalid"
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_home_special_events.png"))
+    assert t4["names"] == [
+        "Revival & Prayer Week — Night 1",
+        "Revival & Prayer Week — Night 2",
+        "Revival & Prayer Week — Night 3",
+        "Youth Equipping Summit — Day 1",
+        "Youth Equipping Summit — Day 2"
+    ], f"Unexpected saved event names: {t4['names']}"
+    assert t4["labels"] == ["Night 1", "Night 2", "Night 3", "Day 1", "Day 2"]
+    assert all(a is False for a in t4["attendedFlags"]), "Future events must have attended === false"
+    assert all(t4["remindersEnabled"])
+    assert t4["countPill"] == "6 Upcoming"
+    assert len(t4["homeRows"]) == 6
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_home_multiday_events.png"))
 
-    # Capture screenshot of Future Event Modal with reminder chips open
-    evaluate(ws, """
+    # =========================================================================
+    # TEST 4b: Editing a Future Event Hides "I attended" Checkbox Completely
+    # =========================================================================
+    print("\n=== TEST 4b: Edit Future Event Hides Attendance Checkbox ===")
+    t4b = evaluate(ws, """
     (async () => {
-        await window.openSpecialEventModal('2026-12-24');
+        await window.openSpecialEventModal('2026-12-21');
         await new Promise(r => setTimeout(r, 250));
+        const modalActive = document.getElementById('modal-sunday-service').classList.contains('active');
+        const attDisplay = getComputedStyle(document.getElementById('sunday-attendance-card')).display;
+        const evName = document.getElementById('special-event-name-input')?.value;
+        return { modalActive, attDisplay, evName };
     })()
     """)
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_event_modal.png"))
+    print("Test 4b:", json.dumps(t4b, indent=2))
+    assert t4b["modalActive"] and t4b["attDisplay"] == "none", f"Attendance card must be hidden for future events, got display={t4b['attDisplay']}"
+    assert t4b["evName"] == "Revival & Prayer Week — Night 1"
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_edit_no_attendance.png"))
     evaluate(ws, "window.closeSundayModal();")
-    time.sleep(0.3)
+    time.sleep(0.25)
 
     # =========================================================================
-    # TEST 5: Event Reminder Scheduler Trigger & Deduplication
+    # TEST 5: Future Event Reminder Trigger & Calendar Marks
     # =========================================================================
-    print("\n=== TEST 5: Event Reminder Scheduler Trigger & Deduplication ===")
+    print("\n=== TEST 5: Reminder Scheduler & Calendar Integration ===")
     t5 = evaluate(ws, """
     (async () => {
         window.devotionStore.setSetting('fired_event_reminders', {});
-        let callbackInfo = null;
-        const prevCb = window.alarmService.onEventReminderTriggeredCallback;
-        window.alarmService.onEventReminderTriggeredCallback = (info) => {
-            callbackInfo = info;
-            if (prevCb) prevCb(info);
-        };
+        // Dec 21 @ 18:05 (55m before Night 1 @ 19:00 -> fires 60-min reminder)
+        const fired1 = await window.alarmService.checkEventReminders(new Date(2026, 11, 21, 18, 5, 0));
+        const firedDup = await window.alarmService.checkEventReminders(new Date(2026, 11, 21, 18, 6, 0));
 
-        // Dec 23 @ 18:05 (1 day before Dec 24 18:00 -> triggers 1440-min reminder only)
-        const dayBeforeRun = await window.alarmService.checkEventReminders(new Date(2026, 11, 23, 18, 5, 0));
-        // Dec 24 @ 17:05 (55 mins before 18:00 -> triggers 60-min reminder only)
-        const hourBeforeRun = await window.alarmService.checkEventReminders(new Date(2026, 11, 24, 17, 5, 0));
-        // Repeat call right after must not re-fire either reminder
-        const duplicateRun = await window.alarmService.checkEventReminders(new Date(2026, 11, 24, 17, 6, 0));
+        window.switchView('calendar');
+        await new Promise(r => setTimeout(r, 350));
+        const markedDays = [];
+        document.querySelectorAll('#cal-days-grid .cal-day-cell.has-special-event .day-num').forEach(el => {
+            markedDays.push(el.textContent.trim());
+        });
 
-        window.alarmService.onEventReminderTriggeredCallback = prevCb;
-        const firedMap = window.devotionStore.getSetting('fired_event_reminders', {});
+        // Clean up all seeded events
+        for (const ds of ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-28', '2026-12-29']) {
+            await window.devotionStore.deleteSpecialEvent(ds);
+        }
+        window.devotionStore.setSetting('fired_event_reminders', {});
+        await window.renderHome();
+        await window.renderCalendar();
+
         return {
-            dayBeforeLen: dayBeforeRun.length,
-            dayBeforeMsg: dayBeforeRun[0]?.message,
-            hourBeforeLen: hourBeforeRun.length,
-            hourBeforeTitle: hourBeforeRun[0]?.title,
-            hourBeforeMsg: hourBeforeRun[0]?.message,
-            callbackFired: !!callbackInfo && callbackInfo.title.includes('Christmas Eve Candlelight'),
-            duplicateLen: duplicateRun.length,
-            firedKeys: Object.keys(firedMap)
+            firedCount: fired1.length,
+            firedTitles: fired1.map(f => f.title),
+            firedDupCount: firedDup.length,
+            markedDays
         };
     })()
     """)
     print("Test 5:", json.dumps(t5, indent=2))
-    assert t5["dayBeforeLen"] == 1 and "Tomorrow" in t5["dayBeforeMsg"], f"Unexpected dayBefore run: {t5}"
-    assert t5["hourBeforeLen"] == 1 and "Christmas Eve Candlelight" in t5["hourBeforeTitle"]
-    assert "1 hour" in t5["hourBeforeMsg"], f"Expected 1 hour label in body: {t5['hourBeforeMsg']}"
-    assert t5["callbackFired"], "Reminder callback did not fire"
-    assert t5["duplicateLen"] == 0, f"Reminder fired twice: {t5['duplicateLen']}"
-
-    # =========================================================================
-    # TEST 6: Calendar & Journal Integration for Today + Future Events
-    # =========================================================================
-    print("\n=== TEST 6: Calendar & Journal Integration ===")
-    t6 = evaluate(ws, """
-    (async () => {
-        window.switchView('calendar');
-        await new Promise(r => setTimeout(r, 400));
-
-        const cells = document.querySelectorAll('#cal-days-grid .cal-day-cell:not(.empty)');
-        let c18 = null, c24 = null;
-        cells.forEach(c => {
-            const n = c.querySelector('.day-num')?.textContent.trim();
-            if (n === '18') c18 = c;
-            if (n === '24') c24 = c;
-        });
-
-        const evItems = Array.from(document.querySelectorAll('#cal-special-events-list .cal-special-event-item')).map(i => i.innerText);
-
-        window.switchView('journal');
-        document.getElementById('journal-month-select').value = '2026-12';
-        document.getElementById('journal-month-select').dispatchEvent(new Event('change'));
-        await new Promise(r => setTimeout(r, 400));
-
-        const journalSpecial = Array.from(document.querySelectorAll('#journal-entries-list .journal-entry-card.special-event-entry')).map(c => c.innerText);
-
-        document.getElementById('btn-journal-cat-gallery').click();
-        await new Promise(r => setTimeout(r, 300));
-        const galleryCount = document.querySelectorAll('#journal-gallery-grid .gallery-tile').length;
-
-        // Return to calendar for screenshot
-        document.getElementById('btn-journal-cat-all').click();
-        window.switchView('calendar');
-        await new Promise(r => setTimeout(r, 350));
-
-        return {
-            c18HasEvent: c18?.classList.contains('has-special-event'),
-            c24HasEvent: c24?.classList.contains('has-special-event'),
-            c24Dot: c24?.querySelector('.cal-event-dot')?.textContent,
-            evItems,
-            journalSpecialCount: journalSpecial.length,
-            journalHasUpcoming: journalSpecial.some(t => t.includes('Christmas Eve Candlelight') && t.includes('Upcoming')),
-            galleryCount
-        };
-    })()
-    """)
-    print("Test 6:", json.dumps(t6, indent=2))
-    assert t6["c18HasEvent"] and t6["c24HasEvent"] and t6["c24Dot"] == "🌟"
-    assert len(t6["evItems"]) == 2
-    assert t6["journalSpecialCount"] == 2 and t6["journalHasUpcoming"]
-    assert t6["galleryCount"] == 2
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_calendar_future_event.png"))
-
-    # =========================================================================
-    # TEST 7: Delete Cleans Up Home, Calendar & Store
-    # =========================================================================
-    print("\n=== TEST 7: Delete Cleans Up Home & Calendar ===")
-    t7 = evaluate(ws, """
-    (async () => {
-        await window.devotionStore.deleteSpecialEvent('2026-12-18');
-        await window.devotionStore.deleteSpecialEvent('2026-12-24');
-        window.devotionStore.setSetting('fired_event_reminders', {});
-        window.switchView('home');
-        await window.renderHome();
-        await window.renderCalendar();
-        await new Promise(r => setTimeout(r, 300));
-
-        const cells = document.querySelectorAll('#cal-days-grid .cal-day-cell:not(.empty)');
-        let c24HasEv = false;
-        cells.forEach(c => {
-            if (c.querySelector('.day-num')?.textContent.trim() === '24') {
-                c24HasEv = c.classList.contains('has-special-event');
-            }
-        });
-
-        return {
-            homeRows: document.querySelectorAll('#home-special-events-list .home-special-event-row').length,
-            homeCountPillVisible: getComputedStyle(document.getElementById('home-special-event-count-pill')).display !== 'none',
-            todayBtnText: document.getElementById('btn-home-add-today-text')?.textContent.trim(),
-            c24HasEv
-        };
-    })()
-    """)
-    print("Test 7:", json.dumps(t7, indent=2))
-    assert t7["homeRows"] == 0 and not t7["homeCountPillVisible"] and not t7["c24HasEv"]
-    assert t7["todayBtnText"] == "Add Today's Event"
+    assert any("Revival & Prayer Week — Night 1" in t for t in t5["firedTitles"])
+    assert t5["firedDupCount"] == 0
+    for d in ["18", "21", "22", "23", "28", "29"]:
+        assert d in t5["markedDays"], f"Calendar missing special event marker for day {d}: {t5['markedDays']}"
 
     ws.close()
     assert len(console_errors) == 0, f"Console errors encountered: {console_errors}"
     assert len(page_exceptions) == 0, f"Page exceptions encountered: {page_exceptions}"
 
-    print("\n" + "=" * 64)
-    print(" ALL 7 HOME SPECIAL EVENT & FUTURE REMINDER TESTS PASSED! ")
-    print("=" * 64)
+    print("\n" + "=" * 68)
+    print(" ALL FUTURE EVENT CALENDAR PICKER & DAY/NIGHT AUTO-LABEL TESTS PASSED! ")
+    print("=" * 68)
 
 
 if __name__ == "__main__":

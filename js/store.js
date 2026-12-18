@@ -317,6 +317,9 @@ class DevotionStore {
       base.reminderOffsets = Array.isArray(rec.reminderOffsets)
         ? rec.reminderOffsets.map(o => String(o)).filter(o => allowedOffsets.includes(o))
         : [];
+      base.seriesId = (typeof rec.seriesId === 'string') ? rec.seriesId.trim() : '';
+      base.seriesName = (typeof rec.seriesName === 'string') ? rec.seriesName.trim() : '';
+      base.dayLabel = (typeof rec.dayLabel === 'string') ? rec.dayLabel.trim() : '';
     }
     return base;
   }
@@ -365,6 +368,9 @@ class DevotionStore {
       record.reminderOffsets = Array.isArray(data.reminderOffsets)
         ? data.reminderOffsets.map(o => String(o)).filter(o => allowedOffsets.includes(o))
         : [];
+      record.seriesId = (typeof data.seriesId === 'string') ? data.seriesId.trim() : '';
+      record.seriesName = (typeof data.seriesName === 'string') ? data.seriesName.trim() : '';
+      record.dayLabel = (typeof data.dayLabel === 'string') ? data.dayLabel.trim() : '';
     }
     try {
       const store = await this.getStore(storeName, 'readwrite');

@@ -1337,6 +1337,126 @@
       </div>
     </div>
 
+    <!-- Dedicated Schedule Future Event Modal (Multi-Select Calendar + Day/Night Auto-Labeling) -->
+    <div class="modal-backdrop" id="modal-future-event">
+      <div class="modal-sheet sunday-service-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sunday-sheet-header">
+          <div class="sunday-sheet-header-left">
+            <span class="sunday-sheet-icon">📅</span>
+            <div>
+              <div class="sunday-sheet-badge">Schedule Future Event</div>
+              <div class="sunday-sheet-date" id="future-event-subtitle">Select one or more future dates on the calendar</div>
+            </div>
+          </div>
+          <div class="sunday-sheet-header-right">
+            <button class="sheet-close-btn" id="btn-close-future-event" title="Close">✕</button>
+          </div>
+        </div>
+
+        <div class="sunday-sheet-body">
+          <!-- Event Name -->
+          <div class="sunday-field-group">
+            <label class="sunday-field-label" for="future-event-name-input">
+              <span>🌟</span> Event Name
+            </label>
+            <input type="text" class="sunday-field-input" id="future-event-name-input" placeholder="e.g. Revival &amp; Prayer Week, Youth Camp..." maxlength="120" autocomplete="off">
+          </div>
+
+          <!-- Start Time & Live Day/Night Auto-Label Indicator -->
+          <div class="sunday-field-group">
+            <label class="sunday-field-label" for="future-event-time-input">
+              <span>⏰</span> Start Time &amp; Multi-Day Label
+            </label>
+            <div class="future-time-label-row">
+              <input type="time" class="sunday-field-input future-time-input" id="future-event-time-input" value="18:00">
+              <div class="future-period-badge is-night" id="future-event-period-badge">
+                🌙 Evening → Auto-labels: Night 1, Night 2…
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Multi-Select Calendar Picker -->
+          <div class="future-cal-card">
+            <div class="future-cal-header">
+              <button type="button" class="future-cal-nav-btn" id="btn-future-cal-prev" title="Previous Month">◀</button>
+              <div class="future-cal-month-label" id="future-cal-month-label">December 2026</div>
+              <button type="button" class="future-cal-nav-btn" id="btn-future-cal-next" title="Next Month">▶</button>
+            </div>
+            <div class="future-cal-weekdays">
+              <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+            </div>
+            <div class="future-cal-grid" id="future-cal-grid"></div>
+            <div class="future-selected-summary" id="future-selected-summary">
+              <div class="future-selected-summary-top">
+                <span class="future-selected-count" id="future-selected-count-label">Tap dates to select (multi-day supported)</span>
+                <button type="button" class="btn-future-clear" id="btn-future-clear-dates" style="display: none;">Clear</button>
+              </div>
+              <div class="future-selected-chips" id="future-selected-chips" style="display: none;"></div>
+            </div>
+          </div>
+
+          <!-- Optional Event Theme, Speaker & Notes -->
+          <div class="special-event-datetime-row" style="margin-bottom: 12px;">
+            <div class="special-event-datetime-col">
+              <label class="sunday-field-label" for="future-event-theme-input">
+                <span>📖</span> Theme (Optional)
+              </label>
+              <input type="text" class="sunday-field-input" id="future-event-theme-input" placeholder="e.g. Fresh Fire..." maxlength="120" autocomplete="off">
+            </div>
+            <div class="special-event-datetime-col">
+              <label class="sunday-field-label" for="future-event-speaker-input">
+                <span>👤</span> Speaker (Optional)
+              </label>
+              <input type="text" class="sunday-field-input" id="future-event-speaker-input" placeholder="e.g. Pastor John..." maxlength="80" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="sunday-field-group">
+            <label class="sunday-field-label" for="future-event-notes-input">
+              <span>✍️</span> Event Notes (Optional)
+            </label>
+            <textarea class="sunday-notes-textarea" id="future-event-notes-input" rows="3" placeholder="Details, venue, prayer focus, or preparation notes..."></textarea>
+          </div>
+
+          <!-- Future Event Reminders -->
+          <div class="special-event-reminder-box">
+            <label class="special-event-reminder-toggle-row" for="future-event-reminder-toggle">
+              <input type="checkbox" id="future-event-reminder-toggle" class="sunday-attendance-checkbox" checked>
+              <span class="sunday-checkbox-custom"></span>
+              <div class="sunday-attendance-text">
+                <span class="sunday-attendance-main">🔔 Set Event Reminders</span>
+                <span class="sunday-attendance-sub">Applies reminder alerts to every scheduled date</span>
+              </div>
+            </label>
+            <div class="special-event-reminder-options" id="future-event-reminder-options">
+              <div class="reminder-chips-label">Remind me:</div>
+              <div class="reminder-chips-grid" id="future-event-reminder-chips">
+                <button type="button" class="reminder-offset-chip" data-offset="0">At start time</button>
+                <button type="button" class="reminder-offset-chip" data-offset="15">15 min before</button>
+                <button type="button" class="reminder-offset-chip active" data-offset="60">1 hour before</button>
+                <button type="button" class="reminder-offset-chip" data-offset="1440">1 day before</button>
+                <button type="button" class="reminder-offset-chip" data-offset="morning">Morning of (8 AM)</button>
+              </div>
+              <div class="special-event-notif-nudge" id="future-event-notif-nudge" style="display: none;">
+                <span>🔕 Enable browser notifications for background alerts</span>
+                <button type="button" class="btn-enable-event-notif" id="btn-future-enable-notif">Enable</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sunday-sheet-actions">
+          <button type="button" class="btn-primary" id="btn-save-future-event" style="flex: 1; justify-content: center;">
+            <span>✓</span> <span id="btn-save-future-event-text">Schedule Event</span>
+          </button>
+          <button type="button" class="tool-btn" id="btn-future-export-ics" title="Export selected dates to device calendar (.ics)" style="padding: 0 14px; font-weight: 700;">
+            <span>📆 .ics</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Deletion Scope Selection Modal (Requirement 5) -->
     <div class="modal-backdrop" id="modal-scope-delete">
       <div class="modal-sheet">
