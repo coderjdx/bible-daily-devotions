@@ -311,6 +311,12 @@ class DevotionStore {
     };
     if (includeEventName) {
       base.eventName = (rec.eventName || '').trim();
+      base.eventTime = (typeof rec.eventTime === 'string') ? rec.eventTime.trim() : '';
+      base.reminderEnabled = Boolean(rec.reminderEnabled);
+      const allowedOffsets = ['0', '15', '60', '1440', 'morning'];
+      base.reminderOffsets = Array.isArray(rec.reminderOffsets)
+        ? rec.reminderOffsets.map(o => String(o)).filter(o => allowedOffsets.includes(o))
+        : [];
     }
     return base;
   }
@@ -338,6 +344,7 @@ class DevotionStore {
   }
 
   async _saveEventRecord(storeName, lsPrefix, dateStr, data, includeEventName = false) {
+    if (!dateStr || typeof dateStr !== 'string') return false;
     const updatedAt = new Date().toISOString();
     const images = Array.isArray(data.images) ? data.images.filter(img => img && img.dataUrl) : [];
     const record = {
@@ -352,6 +359,12 @@ class DevotionStore {
     };
     if (includeEventName) {
       record.eventName = (data.eventName || '').trim();
+      record.eventTime = (typeof data.eventTime === 'string') ? data.eventTime.trim() : '';
+      record.reminderEnabled = Boolean(data.reminderEnabled);
+      const allowedOffsets = ['0', '15', '60', '1440', 'morning'];
+      record.reminderOffsets = Array.isArray(data.reminderOffsets)
+        ? data.reminderOffsets.map(o => String(o)).filter(o => allowedOffsets.includes(o))
+        : [];
     }
     try {
       const store = await this.getStore(storeName, 'readwrite');
@@ -479,7 +492,19 @@ class DevotionStore {
   async addSpecialEventImage(dateStr, dataUrl, filename) {
     let rec = await this.getSpecialEvent(dateStr);
     if (!rec) {
-      rec = { date: dateStr, eventName: '', attended: true, title: '', speaker: '', notes: '', tags: [], images: [] };
+      rec = {
+        date: dateStr,
+        eventName: '',
+        eventTime: '',
+        reminderEnabled: false,
+        reminderOffsets: [],
+        attended: true,
+        title: '',
+        speaker: '',
+        notes: '',
+        tags: [],
+        images: []
+      };
     }
     const images = Array.isArray(rec.images) ? [...rec.images] : [];
     images.push({

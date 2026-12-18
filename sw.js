@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-devotions-v41';
+const CACHE_NAME = 'daily-devotions-v42';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

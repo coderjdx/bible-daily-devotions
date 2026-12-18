@@ -33,7 +33,9 @@
     activeHighlightFilter: 'all', // 'all', 'gold', 'green', 'blue', 'purple'
     devotionTags: [],            // array of tags for active devotion
     sundayTags: [],              // array of tags for Sunday modal
-    activeSundayDateStr: null,   // active date for Sunday modal
+    activeSundayDateStr: null,   // active date for Sunday/Special Event modal
+    specialEventReminderEnabled: false,
+    specialEventReminderOffsets: [],
     activeMonthKey: '2026-12',
     selectedJournalMonth: '2026-12',
     journalSearchQuery: '',
@@ -168,6 +170,16 @@
     el.homeSundayActionIcon = document.getElementById('home-sunday-action-icon');
     el.homeSundayActionText = document.getElementById('home-sunday-action-text');
 
+    // Home Church Special Events Card
+    el.homeSpecialEventCard = document.getElementById('home-special-event-card');
+    el.homeSpecialEventCountPill = document.getElementById('home-special-event-count-pill');
+    el.homeSpecialEventDesc = document.getElementById('home-special-event-desc');
+    el.homeSpecialEventsList = document.getElementById('home-special-events-list');
+    el.btnHomeAddTodayEvent = document.getElementById('btn-home-add-today-event');
+    el.btnHomeAddTodayIcon = document.getElementById('btn-home-add-today-icon');
+    el.btnHomeAddTodayText = document.getElementById('btn-home-add-today-text');
+    el.btnHomeAddFutureEvent = document.getElementById('btn-home-add-future-event');
+
     // Stats
     el.statStreakCount = document.getElementById('stat-streak-count');
     el.statCompletedCount = document.getElementById('stat-completed-count');
@@ -190,15 +202,6 @@
     el.btnFontFamily = document.getElementById('btn-font-family');
     el.passageTabs = document.getElementById('passage-tabs');
     el.passagesContainer = document.getElementById('passages-container');
-
-    // Church Special Event
-    el.devotionSpecialEventCard = document.getElementById('devotion-special-event-card');
-    el.devotionSpecialEventTitle = document.getElementById('devotion-special-event-title');
-    el.devotionSpecialEventPill = document.getElementById('devotion-special-event-pill');
-    el.devotionSpecialEventSub = document.getElementById('devotion-special-event-sub');
-    el.btnDevotionSpecialEvent = document.getElementById('btn-devotion-special-event');
-    el.btnDevotionSpecialEventIcon = document.getElementById('btn-devotion-special-event-icon');
-    el.btnDevotionSpecialEventText = document.getElementById('btn-devotion-special-event-text');
 
     // Notes & Image
     el.devotionNotesSection = document.getElementById('devotion-notes-section');
@@ -334,6 +337,16 @@
     el.sundayAttendanceSub = document.getElementById('sunday-attendance-sub');
     el.specialEventNameGroup = document.getElementById('special-event-name-group');
     el.specialEventNameInput = document.getElementById('special-event-name-input');
+    el.specialEventDatetimeGroup = document.getElementById('special-event-datetime-group');
+    el.specialEventDateInput = document.getElementById('special-event-date-input');
+    el.specialEventTimeInput = document.getElementById('special-event-time-input');
+    el.specialEventReminderGroup = document.getElementById('special-event-reminder-group');
+    el.specialEventReminderToggle = document.getElementById('special-event-reminder-toggle');
+    el.specialEventReminderOptions = document.getElementById('special-event-reminder-options');
+    el.specialEventReminderChips = document.getElementById('special-event-reminder-chips');
+    el.specialEventNotifNudge = document.getElementById('special-event-notif-nudge');
+    el.btnEventEnableNotif = document.getElementById('btn-event-enable-notif');
+    el.btnExportEventIcs = document.getElementById('btn-export-event-ics');
     el.sundayTitleLabel = document.getElementById('sunday-title-label');
     el.sundayTitleInput = document.getElementById('sunday-title-input');
     el.sundaySpeakerInput = document.getElementById('sunday-speaker-input');
@@ -1126,76 +1139,261 @@
     }
   }
 
-  async function updateDevotionSpecialEventBar(dayNum, isFuture = false) {
-    if (!el.devotionSpecialEventCard) return;
-    const dateStr = getDayDateStr(dayNum);
-    const rec = await window.devotionStore.getSpecialEvent(dateStr);
-    const hasRec = Boolean(rec && (rec.eventName || rec.attended || rec.title || rec.speaker || rec.notes || (rec.tags && rec.tags.length) || (rec.images && rec.images.length)));
+  function getRealTodayDateStr() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
 
-    if (isFuture && !hasRec) {
-      el.devotionSpecialEventCard.style.display = 'none';
+  function getOffsetDateStr(daysOffset = 0) {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + daysOffset);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatTime12h(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return '';
+    const [hStr, mStr] = hhmm.split(':');
+    let h = parseInt(hStr, 10);
+    const m = parseInt(mStr, 10) || 0;
+    if (Number.isNaN(h)) return '';
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${h}:${String(m).padStart(2, '0')} ${ampm}`;
+  }
+
+  function hasSpecialEventContent(ev) {
+    return Boolean(ev && (ev.eventName || ev.attended || ev.title || ev.speaker || ev.notes || (ev.tags && ev.tags.length) || (ev.images && ev.images.length)));
+  }
+
+  function getRelativeEventDayLabel(dateStr, realTodayStr) {
+    if (!dateStr || !realTodayStr) return '';
+    if (dateStr === realTodayStr) return 'Today';
+    const [y1, m1, d1] = realTodayStr.split('-').map(Number);
+    const [y2, m2, d2] = dateStr.split('-').map(Number);
+    const t1 = new Date(y1, m1 - 1, d1).getTime();
+    const t2 = new Date(y2, m2 - 1, d2).getTime();
+    const diffDays = Math.round((t2 - t1) / (1000 * 60 * 60 * 24));
+    if (diffDays === 1) return 'Tomorrow';
+    if (diffDays > 1) return `In ${diffDays} days`;
+    if (diffDays === -1) return 'Yesterday';
+    return `${Math.abs(diffDays)}d ago`;
+  }
+
+  async function updateHomeSpecialEventsCard() {
+    if (!el.homeSpecialEventCard) return;
+    const realTodayStr = getRealTodayDateStr();
+    const allEvents = (await window.devotionStore.getAllSpecialEvents()) || [];
+    const validEvents = allEvents.filter(hasSpecialEventContent);
+
+    const todayEv = validEvents.find(ev => ev.date === realTodayStr);
+    if (el.btnHomeAddTodayIcon) el.btnHomeAddTodayIcon.textContent = todayEv ? '✍️' : '➕';
+    if (el.btnHomeAddTodayText) el.btnHomeAddTodayText.textContent = todayEv ? "Edit Today's Event" : "Add Today's Event";
+
+    const upcomingEvents = validEvents
+      .filter(ev => ev.date >= realTodayStr)
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.eventTime || '99:99').localeCompare(b.eventTime || '99:99'));
+
+    if (el.homeSpecialEventCountPill) {
+      if (upcomingEvents.length > 0) {
+        el.homeSpecialEventCountPill.style.display = 'inline-flex';
+        el.homeSpecialEventCountPill.textContent = `${upcomingEvents.length} Upcoming`;
+      } else {
+        el.homeSpecialEventCountPill.style.display = 'none';
+      }
+    }
+
+    if (!el.homeSpecialEventsList) return;
+    el.homeSpecialEventsList.innerHTML = '';
+
+    if (upcomingEvents.length === 0) {
+      el.homeSpecialEventsList.style.display = 'none';
+      if (el.homeSpecialEventDesc) el.homeSpecialEventDesc.style.display = 'block';
       return;
     }
 
-    el.devotionSpecialEventCard.style.display = 'flex';
-    el.devotionSpecialEventCard.classList.toggle('has-event', hasRec);
+    el.homeSpecialEventsList.style.display = 'flex';
+    if (el.homeSpecialEventDesc) el.homeSpecialEventDesc.style.display = 'none';
 
-    if (hasRec) {
-      const displayName = rec.eventName || rec.title || 'Church Special Event';
-      if (el.devotionSpecialEventTitle) el.devotionSpecialEventTitle.textContent = displayName;
-      if (el.devotionSpecialEventPill) {
-        el.devotionSpecialEventPill.style.display = 'inline-flex';
-        el.devotionSpecialEventPill.textContent = rec.attended ? '✓ Attended' : '✓ Saved';
-      }
-      if (el.devotionSpecialEventSub) {
-        const metaParts = [];
-        if (rec.title && rec.eventName) metaParts.push(rec.title);
-        if (rec.speaker) metaParts.push(`by ${rec.speaker}`);
-        el.devotionSpecialEventSub.textContent = metaParts.length > 0
-          ? metaParts.join(' • ')
-          : 'Church Special Event marked on your calendar.';
-      }
-      if (el.btnDevotionSpecialEventIcon) el.btnDevotionSpecialEventIcon.textContent = '✍️';
-      if (el.btnDevotionSpecialEventText) el.btnDevotionSpecialEventText.textContent = 'Edit Event';
-    } else {
-      if (el.devotionSpecialEventTitle) el.devotionSpecialEventTitle.textContent = 'Church Special Event';
-      if (el.devotionSpecialEventPill) el.devotionSpecialEventPill.style.display = 'none';
-      if (el.devotionSpecialEventSub) {
-        el.devotionSpecialEventSub.textContent = 'Add a special service, revival, or church event for this day';
-      }
-      if (el.btnDevotionSpecialEventIcon) el.btnDevotionSpecialEventIcon.textContent = '➕';
-      if (el.btnDevotionSpecialEventText) el.btnDevotionSpecialEventText.textContent = 'Add Event';
+    upcomingEvents.forEach(ev => {
+      const { dateObj } = parseDateParts(ev.date);
+      const dateText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const relLabel = getRelativeEventDayLabel(ev.date, realTodayStr);
+      const isTodayEv = (ev.date === realTodayStr);
+      const displayName = ev.eventName || ev.title || 'Church Special Event';
+      const formattedTime = ev.eventTime ? formatTime12h(ev.eventTime) : '';
+      const hasReminder = Boolean(ev.reminderEnabled && Array.isArray(ev.reminderOffsets) && ev.reminderOffsets.length > 0);
+
+      const row = document.createElement('div');
+      row.className = 'home-special-event-row';
+      row.dataset.date = ev.date;
+      row.innerHTML = `
+        <div class="home-special-event-row-info">
+          <div class="home-special-event-row-name">${escapeHtml(displayName)}</div>
+          <div class="home-special-event-row-meta">
+            <span>📅 ${escapeHtml(dateText)}</span>
+            ${formattedTime ? `<span>⏰ ${escapeHtml(formattedTime)}</span>` : ''}
+            ${ev.speaker ? `<span>👤 ${escapeHtml(ev.speaker)}</span>` : ''}
+          </div>
+        </div>
+        <div class="home-special-event-row-badges">
+          ${hasReminder ? '<span class="home-event-bell-pill" title="Event reminder active">🔔</span>' : ''}
+          <span class="home-event-countdown-pill ${isTodayEv ? 'is-today' : ''}">${escapeHtml(relLabel)}</span>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        openSpecialEventModal(ev.date);
+      });
+      el.homeSpecialEventsList.appendChild(row);
+    });
+  }
+
+  let modalSessionOriginalDate = null;
+  let modalSessionHadPriorRecord = false;
+
+  function updateReminderOptionsUI() {
+    const enabled = Boolean(el.specialEventReminderToggle && el.specialEventReminderToggle.checked);
+    state.specialEventReminderEnabled = enabled;
+    if (el.specialEventReminderOptions) {
+      el.specialEventReminderOptions.style.display = enabled ? 'block' : 'none';
+    }
+    if (el.specialEventReminderChips) {
+      el.specialEventReminderChips.querySelectorAll('.reminder-offset-chip').forEach(btn => {
+        const off = String(btn.dataset.offset || '');
+        btn.classList.toggle('active', state.specialEventReminderOffsets.includes(off));
+      });
+    }
+    if (el.specialEventNotifNudge) {
+      const needsWebPerm = !window.AndroidBridge && ('Notification' in window) && Notification.permission !== 'granted';
+      el.specialEventNotifNudge.style.display = (enabled && needsWebPerm) ? 'flex' : 'none';
     }
   }
 
-  async function openServiceModal(dateStr, mode = 'sunday') {
+  function updateSpecialEventModalDateHeader(dateStr) {
+    const { dateObj } = parseDateParts(dateStr);
+    const dateFormatted = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    if (el.sundayModalDate) {
+      el.sundayModalDate.textContent = dateFormatted;
+    }
+    if (activeServiceMode === 'special' && el.sundayAttendanceSub) {
+      const isFutureDate = dateStr > getRealTodayDateStr();
+      el.sundayAttendanceSub.textContent = isFutureDate
+        ? 'Upcoming event — check attendance once the day arrives'
+        : 'Record this special gathering and mark your calendar';
+    }
+  }
+
+  function buildSpecialEventIcs(ev) {
+    const dateClean = (ev.date || getRealTodayDateStr()).replace(/-/g, '');
+    const timeParts = (ev.eventTime && ev.eventTime.includes(':')) ? ev.eventTime.split(':') : ['09', '00'];
+    const hh = parseInt(timeParts[0], 10) || 0;
+    const mm = parseInt(timeParts[1], 10) || 0;
+    const [y, m, d] = (ev.date || getRealTodayDateStr()).split('-').map(Number);
+    const startDt = new Date(y, m - 1, d, hh, mm, 0);
+    const endDt = new Date(startDt.getTime() + 60 * 60 * 1000);
+    const fmtIcsLocal = (dt) => `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, '0')}${String(dt.getDate()).padStart(2, '0')}T${String(dt.getHours()).padStart(2, '0')}${String(dt.getMinutes()).padStart(2, '0')}00`;
+    const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+
+    const summary = esc(ev.eventName || ev.title || 'Church Special Event');
+    const descParts = [];
+    if (ev.title && ev.eventName) descParts.push(`Theme: ${ev.title}`);
+    if (ev.speaker) descParts.push(`Speaker: ${ev.speaker}`);
+    if (ev.notes) descParts.push(ev.notes);
+    const desc = esc(descParts.join('\n'));
+
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Daily Devotions//Church Special Event//EN',
+      'BEGIN:VEVENT',
+      `UID:dd-event-${dateClean}-${Date.now()}@dailydevotions`,
+      `DTSTAMP:${fmtIcsLocal(new Date())}`,
+      `DTSTART:${fmtIcsLocal(startDt)}`,
+      `DTEND:${fmtIcsLocal(endDt)}`,
+      `SUMMARY:${summary}`
+    ];
+    if (desc) lines.push(`DESCRIPTION:${desc}`);
+
+    const offsets = (ev.reminderEnabled && Array.isArray(ev.reminderOffsets) && ev.reminderOffsets.length > 0)
+      ? ev.reminderOffsets
+      : ['60'];
+    offsets.forEach(off => {
+      let mins = parseInt(off, 10);
+      if (off === 'morning') {
+        mins = Math.max(0, Math.round((startDt.getTime() - new Date(y, m - 1, d, 8, 0, 0).getTime()) / 60000));
+      }
+      if (!Number.isNaN(mins)) {
+        lines.push('BEGIN:VALARM');
+        lines.push(`TRIGGER:-PT${Math.max(0, mins)}M`);
+        lines.push('ACTION:DISPLAY');
+        lines.push(`DESCRIPTION:${summary}`);
+        lines.push('END:VALARM');
+      }
+    });
+
+    lines.push('END:VEVENT');
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+  }
+
+  function exportSpecialEventIcs() {
+    if (!activeSundayDateStr || activeServiceMode !== 'special') return;
+    const ev = {
+      date: (el.specialEventDateInput && el.specialEventDateInput.value) || activeSundayDateStr,
+      eventTime: (el.specialEventTimeInput && el.specialEventTimeInput.value) || '09:00',
+      eventName: (el.specialEventNameInput && el.specialEventNameInput.value.trim()) || '',
+      title: (el.sundayTitleInput && el.sundayTitleInput.value.trim()) || '',
+      speaker: (el.sundaySpeakerInput && el.sundaySpeakerInput.value.trim()) || '',
+      notes: (el.sundayNotesInput && el.sundayNotesInput.value.trim()) || '',
+      reminderEnabled: Boolean(el.specialEventReminderToggle && el.specialEventReminderToggle.checked),
+      reminderOffsets: [...(state.specialEventReminderOffsets || [])]
+    };
+    const ics = buildSpecialEventIcs(ev);
+    const safeSlug = (ev.eventName || 'church-event').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'church-event';
+    const filename = `${safeSlug}-${ev.date}.ics`;
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(ics, filename, 'text/calendar');
+    } else {
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Calendar invite (.ics) downloaded! 📆');
+    }
+  }
+
+  async function openServiceModal(dateStr, mode = 'sunday', options = {}) {
     activeServiceMode = (mode === 'special') ? 'special' : 'sunday';
-    activeSundayDateStr = dateStr || getDayDateStr(state.simulatedTodayDay);
+    activeSundayDateStr = dateStr || getRealTodayDateStr();
+    modalSessionOriginalDate = activeSundayDateStr;
     const isSpecial = (activeServiceMode === 'special');
 
     if (el.modalSundayService) {
       el.modalSundayService.classList.add('active');
     }
 
-    const { dateObj } = parseDateParts(activeSundayDateStr);
-    const dateFormatted = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
-    if (el.sundayModalDate) {
-      el.sundayModalDate.textContent = dateFormatted;
-    }
-
     // Configure modal chrome for Sunday Service vs Church Special Event
     if (el.sundaySheetIcon) el.sundaySheetIcon.textContent = isSpecial ? '🌟' : '⛪';
     if (el.sundaySheetBadge) el.sundaySheetBadge.textContent = isSpecial ? 'Church Special Event' : 'Sunday Church Service';
     if (el.specialEventNameGroup) el.specialEventNameGroup.style.display = isSpecial ? 'block' : 'none';
+    if (el.specialEventDatetimeGroup) el.specialEventDatetimeGroup.style.display = isSpecial ? 'block' : 'none';
+    if (el.specialEventReminderGroup) el.specialEventReminderGroup.style.display = isSpecial ? 'block' : 'none';
+
+    updateSpecialEventModalDateHeader(activeSundayDateStr);
+
     if (el.sundayAttendanceMain) {
       el.sundayAttendanceMain.textContent = isSpecial
         ? 'I attended this Church Special Event'
         : 'I attended Sunday Church Service today';
     }
-    if (el.sundayAttendanceSub) {
-      el.sundayAttendanceSub.textContent = isSpecial
-        ? 'Record this special gathering and mark your calendar'
-        : 'Record your presence in worship and mark your calendar';
+    if (el.sundayAttendanceSub && !isSpecial) {
+      el.sundayAttendanceSub.textContent = 'Record your presence in worship and mark your calendar';
     }
     if (el.sundayTitleLabel) {
       el.sundayTitleLabel.innerHTML = isSpecial
@@ -1224,6 +1422,9 @@
     const rec = isSpecial
       ? await window.devotionStore.getSpecialEvent(activeSundayDateStr)
       : await window.devotionStore.getSundayService(activeSundayDateStr);
+    const hasData = hasSpecialEventContent(rec);
+    modalSessionHadPriorRecord = hasData;
+
     const attended = Boolean(rec && rec.attended);
     if (el.sundayAttendanceToggle) {
       el.sundayAttendanceToggle.checked = attended;
@@ -1232,12 +1433,30 @@
       el.sundayAttendanceCard.classList.toggle('attended', attended);
     }
     if (el.specialEventNameInput) el.specialEventNameInput.value = (rec && rec.eventName) || '';
+    if (el.specialEventDateInput) el.specialEventDateInput.value = activeSundayDateStr;
+
+    const isFuturePreset = Boolean(options && options.isFuturePreset);
+    if (el.specialEventTimeInput) {
+      el.specialEventTimeInput.value = (rec && rec.eventTime) || (isFuturePreset ? (options.defaultTime || '09:00') : '');
+    }
+
+    if (isSpecial) {
+      const usePreset = !hasData && (isFuturePreset || options.preserveDefaults);
+      const remEnabled = hasData ? Boolean(rec.reminderEnabled) : (usePreset ? Boolean(options.defaultReminderEnabled !== undefined ? options.defaultReminderEnabled : true) : false);
+      const remOffsets = (hasData && Array.isArray(rec.reminderOffsets))
+        ? [...rec.reminderOffsets]
+        : (usePreset ? [...(options.defaultReminderOffsets || ['60'])] : ['60']);
+      state.specialEventReminderEnabled = remEnabled;
+      state.specialEventReminderOffsets = remOffsets;
+      if (el.specialEventReminderToggle) el.specialEventReminderToggle.checked = remEnabled;
+      updateReminderOptionsUI();
+    }
+
     if (el.sundayTitleInput) el.sundayTitleInput.value = (rec && rec.title) || '';
     if (el.sundaySpeakerInput) el.sundaySpeakerInput.value = (rec && rec.speaker) || '';
     if (el.sundayNotesInput) el.sundayNotesInput.value = (rec && rec.notes) || '';
     state.sundayTags = (rec && Array.isArray(rec.tags)) ? [...rec.tags] : [];
 
-    const hasData = Boolean(rec && (rec.eventName || rec.attended || rec.title || rec.speaker || rec.notes || (rec.tags && rec.tags.length) || (rec.images && rec.images.length)));
     if (el.btnDeleteSundayModal) {
       el.btnDeleteSundayModal.style.display = hasData ? 'inline-flex' : 'none';
     }
@@ -1255,8 +1474,8 @@
     return openServiceModal(dateStr, 'sunday');
   }
 
-  async function openSpecialEventModal(dateStr) {
-    return openServiceModal(dateStr, 'special');
+  async function openSpecialEventModal(dateStr, options = {}) {
+    return openServiceModal(dateStr, 'special', options);
   }
 
   function triggerSundaySave() {
@@ -1266,9 +1485,13 @@
   }
 
   async function executeSundaySave() {
-    if (!activeSundayDateStr) return;
+    const saveDateStr = activeSundayDateStr;
+    if (!saveDateStr) return;
     const isSpecial = (activeServiceMode === 'special');
     const eventName = isSpecial && el.specialEventNameInput ? el.specialEventNameInput.value.trim() : '';
+    const eventTime = isSpecial && el.specialEventTimeInput ? el.specialEventTimeInput.value.trim() : '';
+    const reminderEnabled = isSpecial && Boolean(el.specialEventReminderToggle && el.specialEventReminderToggle.checked);
+    const reminderOffsets = isSpecial ? [...(state.specialEventReminderOffsets || [])] : [];
     const attended = Boolean(el.sundayAttendanceToggle && el.sundayAttendanceToggle.checked);
     const title = el.sundayTitleInput ? el.sundayTitleInput.value.trim() : '';
     const speaker = el.sundaySpeakerInput ? el.sundaySpeakerInput.value.trim() : '';
@@ -1276,23 +1499,26 @@
     const tags = state.sundayTags || [];
 
     const existingRec = isSpecial
-      ? await window.devotionStore.getSpecialEvent(activeSundayDateStr)
-      : await window.devotionStore.getSundayService(activeSundayDateStr);
+      ? await window.devotionStore.getSpecialEvent(saveDateStr)
+      : await window.devotionStore.getSundayService(saveDateStr);
     const images = (existingRec && Array.isArray(existingRec.images)) ? existingRec.images : [];
     const hasContent = Boolean(eventName || attended || title || speaker || notes || tags.length || images.length);
 
     if (!hasContent) {
       if (isSpecial) {
-        await window.devotionStore.deleteSpecialEvent(activeSundayDateStr);
+        await window.devotionStore.deleteSpecialEvent(saveDateStr);
       } else {
-        await window.devotionStore.deleteSundayService(activeSundayDateStr);
+        await window.devotionStore.deleteSundayService(saveDateStr);
       }
-      if (el.btnDeleteSundayModal) el.btnDeleteSundayModal.style.display = 'none';
-      if (el.sundaySaveBadge) el.sundaySaveBadge.innerHTML = '';
+      if (el.btnDeleteSundayModal && activeSundayDateStr === saveDateStr) el.btnDeleteSundayModal.style.display = 'none';
+      if (el.sundaySaveBadge && activeSundayDateStr === saveDateStr) el.sundaySaveBadge.innerHTML = '';
     } else {
       if (isSpecial) {
-        await window.devotionStore.saveSpecialEvent(activeSundayDateStr, {
+        await window.devotionStore.saveSpecialEvent(saveDateStr, {
           eventName,
+          eventTime,
+          reminderEnabled,
+          reminderOffsets,
           attended,
           title,
           speaker,
@@ -1301,7 +1527,7 @@
           images
         });
       } else {
-        await window.devotionStore.saveSundayService(activeSundayDateStr, {
+        await window.devotionStore.saveSundayService(saveDateStr, {
           attended,
           title,
           speaker,
@@ -1310,14 +1536,16 @@
           images
         });
       }
-      if (el.btnDeleteSundayModal) el.btnDeleteSundayModal.style.display = 'inline-flex';
-      if (el.sundaySaveBadge) el.sundaySaveBadge.innerHTML = '<span>✓</span> Auto-saved';
+      if (el.btnDeleteSundayModal && activeSundayDateStr === saveDateStr) el.btnDeleteSundayModal.style.display = 'inline-flex';
+      if (el.sundaySaveBadge && activeSundayDateStr === saveDateStr) el.sundaySaveBadge.innerHTML = '<span>✓</span> Auto-saved';
+    }
+
+    if (isSpecial && window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
+      window.alarmService.syncAndroidEventReminders();
     }
 
     await updateHomeSundayCard();
-    if (state.activeView === 'devotion') {
-      await updateDevotionSpecialEventBar(state.currentDay, state.currentDay > state.simulatedTodayDay);
-    }
+    await updateHomeSpecialEventsCard();
     if (state.activeView === 'calendar') renderCalendar();
     if (state.activeView === 'journal') renderJournal();
   }
@@ -1329,6 +1557,8 @@
       el.modalSundayService.classList.remove('active');
     }
     activeSundayDateStr = null;
+    modalSessionOriginalDate = null;
+    modalSessionHadPriorRecord = false;
   }
 
   function openJournalSheet() {
@@ -1764,10 +1994,127 @@
       });
     }
 
-    if (el.btnDevotionSpecialEvent) {
-      el.btnDevotionSpecialEvent.addEventListener('click', () => {
-        openSpecialEventModal(getDayDateStr(state.currentDay));
+    if (el.btnHomeAddTodayEvent) {
+      el.btnHomeAddTodayEvent.addEventListener('click', () => {
+        openSpecialEventModal(getRealTodayDateStr());
       });
+    }
+    if (el.btnHomeAddFutureEvent) {
+      el.btnHomeAddFutureEvent.addEventListener('click', () => {
+        openSpecialEventModal(getOffsetDateStr(1), { isFuturePreset: true });
+      });
+    }
+
+    // Special Event Date / Time / Reminder Controls
+    if (el.specialEventDateInput) {
+      el.specialEventDateInput.addEventListener('change', async (e) => {
+        const newDate = e.target.value;
+        if (!newDate || activeServiceMode !== 'special' || newDate === activeSundayDateStr) return;
+
+        clearTimeout(sundaySaveTimeout);
+        const oldDate = activeSundayDateStr;
+        const eventName = el.specialEventNameInput ? el.specialEventNameInput.value.trim() : '';
+        const eventTime = el.specialEventTimeInput ? el.specialEventTimeInput.value.trim() : '';
+        const attended = Boolean(el.sundayAttendanceToggle && el.sundayAttendanceToggle.checked);
+        const title = el.sundayTitleInput ? el.sundayTitleInput.value.trim() : '';
+        const speaker = el.sundaySpeakerInput ? el.sundaySpeakerInput.value.trim() : '';
+        const notes = el.sundayNotesInput ? el.sundayNotesInput.value.trim() : '';
+        const tags = state.sundayTags || [];
+        const oldRec = await window.devotionStore.getSpecialEvent(oldDate);
+        const images = (oldRec && Array.isArray(oldRec.images)) ? oldRec.images : [];
+        const hasTypedContent = Boolean(eventName || attended || title || speaker || notes || tags.length || images.length);
+
+        if (!hasTypedContent) {
+          await openSpecialEventModal(newDate, {
+            preserveDefaults: true,
+            defaultTime: eventTime || '09:00',
+            defaultReminderEnabled: Boolean(el.specialEventReminderToggle && el.specialEventReminderToggle.checked),
+            defaultReminderOffsets: [...(state.specialEventReminderOffsets || ['60'])]
+          });
+          return;
+        }
+
+        // Migrate typed content (and any uploaded photos) from oldDate to newDate
+        const targetExisting = await window.devotionStore.getSpecialEvent(newDate);
+        const mergedImages = [
+          ...(targetExisting && Array.isArray(targetExisting.images) ? targetExisting.images : []),
+          ...images
+        ];
+        await window.devotionStore.saveSpecialEvent(newDate, {
+          eventName,
+          eventTime,
+          reminderEnabled: Boolean(el.specialEventReminderToggle && el.specialEventReminderToggle.checked),
+          reminderOffsets: [...(state.specialEventReminderOffsets || [])],
+          attended,
+          title,
+          speaker,
+          notes,
+          tags,
+          images: mergedImages
+        });
+        if (!modalSessionHadPriorRecord || oldDate === modalSessionOriginalDate) {
+          await window.devotionStore.deleteSpecialEvent(oldDate);
+        }
+        activeSundayDateStr = newDate;
+        modalSessionOriginalDate = newDate;
+        modalSessionHadPriorRecord = true;
+        updateSpecialEventModalDateHeader(newDate);
+        if (window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
+          window.alarmService.syncAndroidEventReminders();
+        }
+        await updateHomeSpecialEventsCard();
+        if (state.activeView === 'calendar') renderCalendar();
+        if (state.activeView === 'journal') renderJournal();
+        showToast('Event date updated 📅');
+      });
+    }
+
+    if (el.specialEventTimeInput) {
+      el.specialEventTimeInput.addEventListener('change', triggerSundaySave);
+      el.specialEventTimeInput.addEventListener('input', triggerSundaySave);
+    }
+
+    if (el.specialEventReminderToggle) {
+      el.specialEventReminderToggle.addEventListener('change', () => {
+        if (el.specialEventReminderToggle.checked && (!state.specialEventReminderOffsets || state.specialEventReminderOffsets.length === 0)) {
+          state.specialEventReminderOffsets = ['60'];
+        }
+        if (el.specialEventReminderToggle.checked && el.specialEventTimeInput && !el.specialEventTimeInput.value) {
+          el.specialEventTimeInput.value = '09:00';
+        }
+        updateReminderOptionsUI();
+        triggerSundaySave();
+      });
+    }
+
+    if (el.specialEventReminderChips) {
+      el.specialEventReminderChips.querySelectorAll('.reminder-offset-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const offset = String(btn.dataset.offset || '');
+          if (!offset) return;
+          const idx = state.specialEventReminderOffsets.indexOf(offset);
+          if (idx >= 0) {
+            state.specialEventReminderOffsets.splice(idx, 1);
+          } else {
+            state.specialEventReminderOffsets.push(offset);
+          }
+          updateReminderOptionsUI();
+          triggerSundaySave();
+        });
+      });
+    }
+
+    if (el.btnEventEnableNotif) {
+      el.btnEventEnableNotif.addEventListener('click', async () => {
+        const perm = await window.alarmService.requestNotificationPermission();
+        updateNotifPermBadge(perm);
+        updateReminderOptionsUI();
+        showToast(perm === 'granted' ? 'Event notifications enabled! 🔔' : 'Please allow notifications in browser settings');
+      });
+    }
+
+    if (el.btnExportEventIcs) {
+      el.btnExportEventIcs.addEventListener('click', exportSpecialEventIcs);
     }
 
     // Sunday Church Service & Special Event Modal Controls
@@ -1831,8 +2178,9 @@
               }
               closeConfirmModal();
               closeSundayModal();
-              if (state.activeView === 'devotion') {
-                await updateDevotionSpecialEventBar(state.currentDay, state.currentDay > state.simulatedTodayDay);
+              await updateHomeSpecialEventsCard();
+              if (window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
+                window.alarmService.syncAndroidEventReminders();
               }
               if (state.activeView === 'calendar') renderCalendar();
               if (state.activeView === 'journal') renderJournal();
@@ -2229,7 +2577,12 @@
         const targetDate = item.dateStr;
         const targetMonth = targetDate ? targetDate.slice(0, 7) : null;
         closeLightbox();
-        if (targetMonth && targetMonth !== state.activeMonthKey && window.bibleService) {
+        if (item.type === 'special_event' && targetDate) {
+          openSpecialEventModal(targetDate);
+          return;
+        }
+        const avail = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
+        if (targetMonth && targetMonth !== state.activeMonthKey && avail.some(m => m.key === targetMonth)) {
           await switchActiveMonth(targetMonth, targetDay);
         } else {
           state.currentDay = targetDay;
@@ -2237,8 +2590,6 @@
         switchView('devotion');
         if (item.type === 'sunday' && targetDate) {
           openSundayModal(targetDate);
-        } else if (item.type === 'special_event' && targetDate) {
-          openSpecialEventModal(targetDate);
         }
       });
     }
@@ -2306,7 +2657,12 @@
         const targetDate = item.dateStr;
         const targetMonth = targetDate ? targetDate.slice(0, 7) : null;
         closeJournalEntryModal();
-        if (targetMonth && targetMonth !== state.activeMonthKey && window.bibleService) {
+        if (item.type === 'special_event' && targetDate) {
+          openSpecialEventModal(targetDate);
+          return;
+        }
+        const avail = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
+        if (targetMonth && targetMonth !== state.activeMonthKey && avail.some(m => m.key === targetMonth)) {
           await switchActiveMonth(targetMonth, targetDay);
         } else {
           state.currentDay = targetDay;
@@ -2314,8 +2670,6 @@
         switchView('devotion');
         if (item.type === 'sunday' && targetDate) {
           openSundayModal(targetDate);
-        } else if (item.type === 'special_event' && targetDate) {
-          openSpecialEventModal(targetDate);
         }
       });
     }
@@ -2373,6 +2727,10 @@
 
     window.alarmService.onReminderTriggeredCallback = (info) => {
       showToast(`🔔 ${info.title}: ${info.message}`);
+    };
+
+    window.alarmService.onEventReminderTriggeredCallback = (info) => {
+      showToast(`${info.title} — ${info.message}`);
     };
   }
 
@@ -2459,8 +2817,9 @@
     // Calculate Stats
     await updateStatsDashboard();
 
-    // Update Sunday Church Service Card
+    // Update Sunday Church Service & Church Special Events Cards
     await updateHomeSundayCard();
+    await updateHomeSpecialEventsCard();
   }
 
   // --- Completion & Streak Helpers ---
@@ -2726,9 +3085,8 @@
       el.completedBadgeCard.style.display = 'none';
     }
 
-    // Refresh floating notepad badge indicator and Church Special Event bar for today's devotion
+    // Refresh floating notepad badge indicator
     await updateNotepadBadge();
-    await updateDevotionSpecialEventBar(dayNum, isFuture);
   }
 
   function renderPassageTabs(daySched) {
@@ -3439,9 +3797,7 @@
       showToast(uploadedCount === 1 ? `Photo attached to ${targetLabel} 📷` : `${uploadedCount} photos attached to ${targetLabel} 📷`);
     }
     if (el.btnDeleteSundayModal) el.btnDeleteSundayModal.style.display = 'inline-flex';
-    if (state.activeView === 'devotion') {
-      await updateDevotionSpecialEventBar(state.currentDay, state.currentDay > state.simulatedTodayDay);
-    }
+    await updateHomeSpecialEventsCard();
     if (state.activeView === 'calendar') renderCalendar();
     if (state.activeView === 'journal') renderJournal();
   }
@@ -3676,14 +4032,17 @@
         monthEvents.forEach(ev => {
           const { dateObj } = parseDateParts(ev.date);
           const dateLabel = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' });
+          const timeLabel = ev.eventTime ? ` • ${formatTime12h(ev.eventTime)}` : '';
+          const hasRem = Boolean(ev.reminderEnabled && Array.isArray(ev.reminderOffsets) && ev.reminderOffsets.length > 0);
+          const isUpcoming = ev.date > getRealTodayDateStr();
           const row = document.createElement('div');
           row.className = 'cal-special-event-item';
           row.innerHTML = `
             <div>
-              <div class="cal-special-event-name">${escapeHtml(ev.eventName || ev.title || 'Church Special Event')}</div>
-              <div class="cal-special-event-date">${escapeHtml(dateLabel)}${ev.title && ev.eventName ? ' • ' + escapeHtml(ev.title) : ''}</div>
+              <div class="cal-special-event-name">${escapeHtml(ev.eventName || ev.title || 'Church Special Event')}${hasRem ? ' 🔔' : ''}</div>
+              <div class="cal-special-event-date">${escapeHtml(dateLabel + timeLabel)}${ev.title && ev.eventName ? ' • ' + escapeHtml(ev.title) : ''}</div>
             </div>
-            ${ev.attended ? '<span class="sunday-attendance-pill">✓ Attended</span>' : '<span class="stat-tag">Saved</span>'}
+            ${ev.attended ? '<span class="sunday-attendance-pill">✓ Attended</span>' : (isUpcoming ? '<span class="stat-tag">📅 Upcoming</span>' : '<span class="stat-tag">Saved</span>')}
           `;
           row.addEventListener('click', () => {
             openSpecialEventModal(ev.date);
@@ -3986,14 +4345,17 @@
         const isSpecial = (item.type === 'special_event');
         card.className = isSpecial ? 'journal-entry-card special-event-entry' : 'journal-entry-card sunday-service-entry';
         const dateText = item.dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const evTime = isSpecial && item.serviceRecord && item.serviceRecord.eventTime ? ` • ${formatTime12h(item.serviceRecord.eventTime)}` : '';
+        const hasRem = isSpecial && item.serviceRecord && item.serviceRecord.reminderEnabled && Array.isArray(item.serviceRecord.reminderOffsets) && item.serviceRecord.reminderOffsets.length > 0;
+        const isUpcoming = isSpecial && item.dateStr > getRealTodayDateStr();
         const headline = isSpecial
           ? (item.eventName || item.title || 'Church Special Event')
           : (item.title || 'Sunday Church Service');
 
         let cardHtml = `
           <div class="entry-card-top">
-            <span class="entry-date-badge">${isSpecial ? '🌟' : '⛪'} ${dateText}</span>
-            ${item.attended ? '<span class="sunday-attendance-pill">✓ Attended</span>' : '<span class="stat-tag">Notes Only</span>'}
+            <span class="entry-date-badge">${isSpecial ? '🌟' : '⛪'} ${dateText}${evTime}</span>
+            ${item.attended ? '<span class="sunday-attendance-pill">✓ Attended</span>' : (isUpcoming ? `<span class="stat-tag">${hasRem ? '🔔 ' : ''}Upcoming</span>` : '<span class="stat-tag">Notes Only</span>')}
           </div>
           <div class="entry-scriptures-title">${escapeHtml(headline)}</div>
         `;
@@ -5866,6 +6228,8 @@
   window.handleVerseColorClick = handleVerseColorClick;
   window.renderCalendar = renderCalendar;
   window.renderHome = renderHome;
+  window.updateHomeSpecialEventsCard = updateHomeSpecialEventsCard;
+  window.buildSpecialEventIcs = buildSpecialEventIcs;
   window.setTheme = setTheme;
   window.showToast = showToast;
   window.getDayDateStr = getDayDateStr;

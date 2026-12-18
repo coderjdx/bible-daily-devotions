@@ -11,6 +11,7 @@ class AlarmService {
     this.alarmActive = false;
     this.onAlarmTriggeredCallback = null;
     this.onReminderTriggeredCallback = null;
+    this.onEventReminderTriggeredCallback = null;
 
     // Load preferences
     this.enabled = window.devotionStore.getSetting('alarm_enabled', true);
@@ -43,6 +44,9 @@ class AlarmService {
         this.checkSchedule();
       }
     });
+
+    // Sync any upcoming Church Special Event reminders to Android native AlarmManager
+    this.syncAndroidEventReminders();
   }
 
   async requestNotificationPermission() {
@@ -239,6 +243,169 @@ class AlarmService {
           '9pm'
         );
       }
+    }
+
+    // 5. Check Church Special Event Reminders
+    await this.checkEventReminders(now);
+  }
+
+  _formatTime12h(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return '';
+    const [hStr, mStr] = hhmm.split(':');
+    let h = parseInt(hStr, 10);
+    const m = parseInt(mStr, 10) || 0;
+    if (Number.isNaN(h)) return '';
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${h}:${String(m).padStart(2, '0')} ${ampm}`;
+  }
+
+  computeEventReminderTriggers(ev) {
+    if (!ev || !ev.date || !ev.reminderEnabled) return [];
+    const offsets = Array.isArray(ev.reminderOffsets) ? ev.reminderOffsets : [];
+    if (offsets.length === 0) return [];
+
+    const dateParts = ev.date.split('-');
+    const y = parseInt(dateParts[0], 10);
+    const m = parseInt(dateParts[1], 10);
+    const d = parseInt(dateParts[2], 10);
+    if (!y || !m || !d) return [];
+
+    const timeStr = (ev.eventTime && ev.eventTime.includes(':')) ? ev.eventTime : '09:00';
+    const [hhRaw, mmRaw] = timeStr.split(':');
+    const hh = parseInt(hhRaw, 10);
+    const mm = parseInt(mmRaw, 10);
+    const eventHour = Number.isNaN(hh) ? 9 : hh;
+    const eventMin = Number.isNaN(mm) ? 0 : mm;
+
+    const eventDateTime = new Date(y, m - 1, d, eventHour, eventMin, 0, 0);
+    const eventTitle = ev.eventName || ev.title || 'Church Special Event';
+    const prettyTime = this._formatTime12h(`${String(eventHour).padStart(2, '0')}:${String(eventMin).padStart(2, '0')}`);
+
+    const triggers = [];
+    offsets.forEach((rawOffset) => {
+      const offset = String(rawOffset);
+      let triggerTime;
+      let offsetLabel;
+
+      if (offset === 'morning') {
+        triggerTime = new Date(y, m - 1, d, 8, 0, 0, 0);
+        offsetLabel = `Today at ${prettyTime}`;
+      } else {
+        const minsBefore = parseInt(offset, 10);
+        if (Number.isNaN(minsBefore)) return;
+        triggerTime = new Date(eventDateTime.getTime() - minsBefore * 60 * 1000);
+        if (minsBefore === 0) {
+          offsetLabel = 'Starting now!';
+        } else if (minsBefore === 15) {
+          offsetLabel = 'Starts in 15 minutes';
+        } else if (minsBefore === 60) {
+          offsetLabel = 'Starts in 1 hour';
+        } else if (minsBefore === 1440) {
+          offsetLabel = `Tomorrow at ${prettyTime}`;
+        } else {
+          offsetLabel = `Starts at ${prettyTime}`;
+        }
+      }
+
+      const fireKey = `event_rem_${ev.date}_${timeStr}_${offset}`;
+      const title = `🌟 Reminder: ${eventTitle}`;
+      const body = ev.title && ev.eventName
+        ? `${offsetLabel} • ${ev.title}`
+        : `${offsetLabel}${ev.speaker ? ' • ' + ev.speaker : ''}`;
+
+      triggers.push({
+        fireKey,
+        offset,
+        triggerTime,
+        eventDateTime,
+        title,
+        body
+      });
+    });
+
+    return triggers;
+  }
+
+  async checkEventReminders(customNow = null) {
+    if (!window.devotionStore || typeof window.devotionStore.getAllSpecialEvents !== 'function') {
+      return [];
+    }
+    const now = (customNow instanceof Date) ? customNow : new Date();
+    const nowMs = now.getTime();
+    const events = await window.devotionStore.getAllSpecialEvents();
+    const firedMap = Object.assign({}, window.devotionStore.getSetting('fired_event_reminders', {}) || {});
+    const firedList = [];
+    let modified = false;
+
+    for (const ev of events || []) {
+      const triggers = this.computeEventReminderTriggers(ev);
+      for (const trig of triggers) {
+        const trigMs = trig.triggerTime.getTime();
+        const maxWindowMs = Math.min(
+          trig.eventDateTime.getTime() + 15 * 60 * 1000,
+          trigMs + 24 * 60 * 60 * 1000
+        );
+        if (nowMs >= trigMs && nowMs <= maxWindowMs && !firedMap[trig.fireKey]) {
+          firedMap[trig.fireKey] = now.toISOString();
+          modified = true;
+          this.triggerEventReminder(ev, trig.title, trig.body, trig.fireKey);
+          firedList.push({
+            event: ev,
+            title: trig.title,
+            message: trig.body,
+            fireKey: trig.fireKey
+          });
+        }
+      }
+    }
+
+    if (modified) {
+      window.devotionStore.setSetting('fired_event_reminders', firedMap);
+    }
+    return firedList;
+  }
+
+  triggerEventReminder(ev, title, message, fireKey) {
+    this.playTone('harp', 2.0);
+    this.showNotification(title, message, fireKey || 'event-reminder');
+    if (this.onEventReminderTriggeredCallback) {
+      this.onEventReminderTriggeredCallback({ event: ev, title, message, fireKey });
+    }
+  }
+
+  async syncAndroidEventReminders() {
+    if (!window.AndroidBridge || typeof window.AndroidBridge.scheduleEventReminder !== 'function') {
+      return;
+    }
+    if (!window.devotionStore || typeof window.devotionStore.getAllSpecialEvents !== 'function') {
+      return;
+    }
+    try {
+      const prevKeys = window.devotionStore.getSetting('android_scheduled_event_keys', []) || [];
+      if (typeof window.AndroidBridge.cancelEventReminder === 'function') {
+        prevKeys.forEach(k => {
+          try { window.AndroidBridge.cancelEventReminder(k); } catch (e) {}
+        });
+      }
+
+      const nowMs = Date.now();
+      const events = await window.devotionStore.getAllSpecialEvents();
+      const nextKeys = [];
+      for (const ev of events || []) {
+        const triggers = this.computeEventReminderTriggers(ev);
+        for (const trig of triggers) {
+          const trigMs = trig.triggerTime.getTime();
+          if (trigMs > nowMs) {
+            window.AndroidBridge.scheduleEventReminder(trig.fireKey, trigMs, trig.title, trig.body);
+            nextKeys.push(trig.fireKey);
+          }
+        }
+      }
+      window.devotionStore.setSetting('android_scheduled_event_keys', nextKeys);
+    } catch (err) {
+      console.warn('Error syncing Android event reminders:', err);
     }
   }
 

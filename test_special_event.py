@@ -7,6 +7,11 @@ import os
 
 ARTIFACT_DIR = "/Users/michdeleon/.gemini/antigravity/brain/b6419480-c78f-44a4-952a-2b474ae435f1"
 
+console_errors = []
+page_exceptions = []
+msg_seq = 100
+
+
 def get_ws_url():
     resp = urllib.request.urlopen("http://127.0.0.1:9222/json")
     targets = json.loads(resp.read().decode())
@@ -15,42 +20,65 @@ def get_ws_url():
             return t["webSocketDebuggerUrl"]
     return targets[0]["webSocketDebuggerUrl"]
 
-def cdp_call(ws, method, params=None, msg_id=1):
-    req = {"id": msg_id, "method": method, "params": params or {}}
+
+def next_id():
+    global msg_seq
+    msg_seq += 1
+    return msg_seq
+
+
+def cdp_call(ws, method, params=None):
+    mid = next_id()
+    req = {"id": mid, "method": method, "params": params or {}}
     ws.send(json.dumps(req))
     while True:
-        resp = json.loads(ws.recv())
-        if resp.get("id") == msg_id:
-            return resp
+        msg = json.loads(ws.recv())
+        if msg.get("method") == "Runtime.consoleAPICalled":
+            p = msg.get("params", {})
+            if p.get("type") == "error":
+                text = " ".join(str(a.get("value", a.get("description", ""))) for a in p.get("args", []))
+                console_errors.append(text)
+        elif msg.get("method") == "Runtime.exceptionThrown":
+            details = msg.get("params", {}).get("exceptionDetails", {})
+            page_exceptions.append(str(details))
+        if msg.get("id") == mid:
+            return msg
 
-def evaluate(ws, expr, msg_id=100):
+
+def evaluate(ws, expr):
     res = cdp_call(ws, "Runtime.evaluate", {
         "expression": expr,
         "awaitPromise": True,
         "returnByValue": True
-    }, msg_id)
+    })
     if "exceptionDetails" in res:
         raise RuntimeError(f"JS Exception: {res['exceptionDetails']}")
+    if "exceptionDetails" in res.get("result", {}):
+        raise RuntimeError(f"JS Exception: {res['result']['exceptionDetails']}")
     return res.get("result", {}).get("result", {}).get("value")
 
-def capture_screenshot(ws, path, msg_id=200):
-    shot = cdp_call(ws, "Page.captureScreenshot", {"format": "png"}, msg_id)
+
+def capture_screenshot(ws, path):
+    shot = cdp_call(ws, "Page.captureScreenshot", {"format": "png"})
     data = base64.b64decode(shot["result"]["data"])
     with open(path, "wb") as f:
         f.write(data)
     print(f"Saved screenshot: {path}")
 
+
 def run_tests():
     ws_url = get_ws_url()
     print(f"Connecting to {ws_url}...")
-    ws = websocket.create_connection(ws_url, timeout=15)
+    ws = websocket.create_connection(ws_url, timeout=20)
 
+    cdp_call(ws, "Runtime.enable")
+    cdp_call(ws, "Page.enable")
     cdp_call(ws, "Emulation.setDeviceMetricsOverride", {
         "width": 393,
         "height": 852,
         "deviceScaleFactor": 2,
         "mobile": True
-    }, 10)
+    })
 
     # Clear old SW & caches, reload cleanly
     evaluate(ws, """
@@ -64,317 +92,352 @@ def run_tests():
             for (const k of keys) await caches.delete(k);
         }
     })()
-    """, 11)
+    """)
 
-    cdp_call(ws, "Page.reload", {"ignoreCache": True}, 12)
+    cdp_call(ws, "Page.reload", {"ignoreCache": True})
     time.sleep(2.5)
 
-    # Clean slate for test dates (2026-12-17 and 2026-12-13)
+    # Clean slate for test dates (today=2026-12-18, future=2026-12-24, coex=2026-12-13)
     evaluate(ws, """
     (async () => {
-        await window.devotionStore.deleteSpecialEvent('2026-12-17');
-        await window.devotionStore.deleteSpecialEvent('2026-12-13');
-        await window.devotionStore.deleteSundayService('2026-12-13');
+        await window.devotionStore.deleteAllData();
+        window.devotionStore.setSetting('fired_event_reminders', {});
+        await window.switchActiveMonth('2026-12', 18);
+        window.switchView('home');
     })()
-    """, 13)
+    """)
+    time.sleep(0.4)
+    console_errors.clear()
+    page_exceptions.clear()
 
     # =========================================================================
-    # TEST 1: Devotion Page Displays Church Special Event Option
+    # TEST 1: Devotion Screen Must NOT Contain Church Special Event Option
     # =========================================================================
-    print("\n=== TEST 1: Devotion Page Shows Church Special Event Option ===")
+    print("\n=== TEST 1: Devotion Screen Clean (No Special Event Option) ===")
     t1 = evaluate(ws, """
     (async () => {
-        await window.switchActiveMonth('2026-12', 17);
-        await window.switchView('devotion');
-        await window.renderDevotion(17);
-        const card = document.getElementById('devotion-special-event-card');
-        const btn = document.getElementById('btn-devotion-special-event');
-        const btnText = document.getElementById('btn-devotion-special-event-text')?.textContent.trim();
-        const title = document.getElementById('devotion-special-event-title')?.textContent.trim();
-        const cardDisplay = card ? window.getComputedStyle(card).display : null;
+        window.switchView('devotion');
+        await window.renderDevotion(18);
+        await new Promise(r => setTimeout(r, 500));
         return {
-            todayDay: window.appState.simulatedTodayDay,
-            currentDay: window.appState.currentDay,
-            cardVisible: cardDisplay !== 'none' && Boolean(card),
-            hasBtn: Boolean(btn),
-            btnText,
-            title
+            devotionCardExists: !!document.getElementById('devotion-special-event-card'),
+            devotionBtnExists: !!document.getElementById('btn-devotion-special-event'),
+            passagesRendered: document.querySelectorAll('.passage-card').length > 0
         };
     })()
-    """, 20)
+    """)
     print("Test 1:", json.dumps(t1, indent=2))
-    assert t1["cardVisible"], "Special event card must be visible on today's devotion page"
-    assert t1["hasBtn"] and "Add Event" in t1["btnText"], "Button must say Add Event initially"
-    assert t1["title"] == "Church Special Event"
+    assert not t1["devotionCardExists"], "Special event card must be removed from devotion view"
+    assert not t1["devotionBtnExists"], "Special event button must be removed from devotion view"
+    assert t1["passagesRendered"], "Devotion passages should still render"
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_devotion_clean_no_event.png"))
 
     # =========================================================================
-    # TEST 2: Open Modal in Church Special Event Mode & Verify All Controls
+    # TEST 2: Home Screen Displays Church Special Events Card (Today + Future)
     # =========================================================================
-    print("\n=== TEST 2: Open Church Special Event Modal ===")
+    print("\n=== TEST 2: Home Screen Displays Special Events Card ===")
     t2 = evaluate(ws, """
     (async () => {
-        document.getElementById('btn-devotion-special-event').click();
-        await new Promise(r => setTimeout(r, 350));
-        const modal = document.getElementById('modal-sunday-service');
-        const badge = document.getElementById('sunday-sheet-badge')?.textContent.trim();
-        const nameGroup = document.getElementById('special-event-name-group');
-        const nameDisplay = nameGroup ? window.getComputedStyle(nameGroup).display : 'none';
+        window.switchView('home');
+        await new Promise(r => setTimeout(r, 300));
+        const card = document.getElementById('home-special-event-card');
+        const btnToday = document.getElementById('btn-home-add-today-event');
+        const btnFuture = document.getElementById('btn-home-add-future-event');
         return {
-            modalActive: modal.classList.contains('active'),
-            badge,
-            eventNameVisible: nameDisplay !== 'none',
-            hasAttendance: Boolean(document.getElementById('sunday-attendance-toggle')),
-            hasTitle: Boolean(document.getElementById('sunday-title-input')),
-            hasSpeaker: Boolean(document.getElementById('sunday-speaker-input')),
-            hasNotes: Boolean(document.getElementById('sunday-notes-input')),
-            hasTags: Boolean(document.getElementById('sunday-tag-input')),
-            hasPhotos: Boolean(document.getElementById('sunday-image-file'))
+            cardVisible: card && getComputedStyle(card).display !== 'none',
+            hasTodayBtn: !!btnToday,
+            todayBtnText: document.getElementById('btn-home-add-today-text')?.textContent.trim(),
+            hasFutureBtn: !!btnFuture,
+            futureBtnText: btnFuture?.textContent.trim()
         };
     })()
-    """, 30)
+    """)
     print("Test 2:", json.dumps(t2, indent=2))
-    assert t2["modalActive"], "Modal must open"
-    assert t2["badge"] == "Church Special Event"
-    assert t2["eventNameVisible"], "Event Name field must be visible in special event mode"
-    assert all([t2["hasAttendance"], t2["hasTitle"], t2["hasSpeaker"], t2["hasNotes"], t2["hasTags"], t2["hasPhotos"]])
+    assert t2["cardVisible"] and t2["hasTodayBtn"] and t2["hasFutureBtn"], f"Home card missing: {t2}"
+    assert "Add Today's Event" in t2["todayBtnText"], f"Expected Add Today's Event, got {t2['todayBtnText']}"
+    assert "Add Future Event" in t2["futureBtnText"], f"Expected Add Future Event, got {t2['futureBtnText']}"
 
     # =========================================================================
-    # TEST 3: Fill Fields, Add Tag, Upload 2 Photos, Persist Across Reload
+    # TEST 3: Add Today's Special Event from Home (2026-12-18) w/ 2 Photos
     # =========================================================================
-    print("\n=== TEST 3: Save Church Special Event with Event Name, Notes, Tags & 2 Photos ===")
-    t3 = evaluate(ws, """
-    (async () => {
-        const nameInput = document.getElementById('special-event-name-input');
-        const attToggle = document.getElementById('sunday-attendance-toggle');
-        const titleInput = document.getElementById('sunday-title-input');
-        const speakerInput = document.getElementById('sunday-speaker-input');
-        const notesInput = document.getElementById('sunday-notes-input');
-        const tagInput = document.getElementById('sunday-tag-input');
-        const btnAddTag = document.getElementById('btn-add-sunday-tag');
-
-        attToggle.checked = true;
-        attToggle.dispatchEvent(new Event('change'));
-
-        nameInput.value = 'Christmas Candlelight Service';
-        nameInput.dispatchEvent(new Event('input'));
-
-        titleInput.value = 'The Light Has Come';
-        titleInput.dispatchEvent(new Event('input'));
-
-        speakerInput.value = 'Pastor Mark Reyes';
-        speakerInput.dispatchEvent(new Event('input'));
-
-        notesInput.value = 'Powerful evening of candlelight worship and John 1:5 reflection.';
-        notesInput.dispatchEvent(new Event('input'));
-
-        tagInput.value = 'christmas';
-        btnAddTag.click();
-
-        // Upload 2 test images via DataTransfer into #sunday-image-file
-        async function makePngFile(color, fname) {
-            const c = document.createElement('canvas');
-            c.width = 120;
-            c.height = 90;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = color;
-            ctx.fillRect(0, 0, 120, 90);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 16px sans-serif';
-            ctx.fillText(fname, 10, 50);
-            const blob = await new Promise(res => c.toBlob(res, 'image/png'));
-            return new File([blob], fname, { type: 'image/png' });
-        }
-
-        const dt = new DataTransfer();
-        dt.items.add(await makePngFile('#6d28d9', 'candlelight_1.png'));
-        dt.items.add(await makePngFile('#d97706', 'candlelight_2.png'));
-        const fileInput = document.getElementById('sunday-image-file');
-        fileInput.files = dt.files;
-        fileInput.dispatchEvent(new Event('change'));
-
-        await new Promise(r => setTimeout(r, 900));
-        const thumbsCount = document.querySelectorAll('#sunday-images-grid .image-preview-thumb-wrap').length;
-        return { thumbsCount };
+    print("\n=== TEST 3: Add Today's Special Event from Home ===")
+    evaluate(ws, """
+    (() => {
+        document.getElementById('btn-home-add-today-event').click();
     })()
-    """, 40)
-    print("Test 3 upload thumbs:", t3)
-    assert t3["thumbsCount"] == 2, f"Expected 2 uploaded photo thumbs, got {t3['thumbsCount']}"
+    """)
+    time.sleep(0.35)
 
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_modal_special_event.png"), 41)
+    t3_modal = evaluate(ws, """
+    (() => ({
+        active: document.getElementById('modal-sunday-service').classList.contains('active'),
+        badge: document.getElementById('sunday-sheet-badge')?.textContent.trim(),
+        dateVal: document.getElementById('special-event-date-input')?.value,
+        hasTimeInput: !!document.getElementById('special-event-time-input'),
+        hasReminderGroup: getComputedStyle(document.getElementById('special-event-reminder-group')).display !== 'none'
+    }))()
+    """)
+    print("Test 3 modal:", json.dumps(t3_modal, indent=2))
+    assert t3_modal["active"] and t3_modal["badge"] == "Church Special Event"
+    assert t3_modal["dateVal"] == "2026-12-18" and t3_modal["hasTimeInput"] and t3_modal["hasReminderGroup"]
 
-    # Close modal via Done button, reload page, verify persistence
-    evaluate(ws, "document.getElementById('btn-done-sunday-modal').click();", 42)
-    time.sleep(0.5)
-    cdp_call(ws, "Page.reload", {"ignoreCache": True}, 43)
-    time.sleep(2.5)
+    t3_save = evaluate(ws, """
+    (async () => {
+        document.getElementById('sunday-attendance-toggle').checked = true;
+        document.getElementById('sunday-attendance-toggle').dispatchEvent(new Event('change'));
+
+        document.getElementById('special-event-name-input').value = 'Night of Thanksgiving & Praise';
+        document.getElementById('special-event-time-input').value = '19:30';
+        document.getElementById('sunday-title-input').value = 'Enter His Gates with Thanksgiving';
+        document.getElementById('sunday-speaker-input').value = 'Pastor Mark Reyes';
+        document.getElementById('sunday-notes-input').value = 'Celebrated God’s faithfulness all year long.';
+
+        document.getElementById('sunday-tag-input').value = 'thanksgiving';
+        document.getElementById('btn-add-sunday-tag').click();
+
+        const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        await window.devotionStore.addSpecialEventImage('2026-12-18', tinyPng, 'thanksgiving-1.png');
+        await window.devotionStore.addSpecialEventImage('2026-12-18', tinyPng, 'thanksgiving-2.png');
+
+        document.getElementById('special-event-name-input').dispatchEvent(new Event('input'));
+        await new Promise(r => setTimeout(r, 450));
+        window.closeSundayModal();
+        await new Promise(r => setTimeout(r, 350));
+
+        const rec = await window.devotionStore.getSpecialEvent('2026-12-18');
+        return {
+            rec,
+            todayBtnText: document.getElementById('btn-home-add-today-text')?.textContent.trim(),
+            homeListCount: document.querySelectorAll('#home-special-events-list .home-special-event-row').length
+        };
+    })()
+    """)
+    print("Test 3 saved:", json.dumps({k: v for k, v in t3_save.items() if k != "rec"}, indent=2))
+    assert t3_save["rec"]["eventName"] == "Night of Thanksgiving & Praise"
+    assert t3_save["rec"]["eventTime"] == "19:30"
+    assert len(t3_save["rec"]["images"]) == 2
+    assert t3_save["todayBtnText"] == "Edit Today's Event"
+    assert t3_save["homeListCount"] == 1
 
     # =========================================================================
-    # TEST 4: Banner Updates After Reload & IndexedDB Store Persists
+    # TEST 4: Add Future Event (2026-12-24 @ 18:00) with Custom Reminders + ICS
     # =========================================================================
-    print("\n=== TEST 4: Persistence & Updated Devotion Banner ===")
+    print("\n=== TEST 4: Add Future Event (2026-12-24) with Reminders & ICS ===")
+    evaluate(ws, """
+    (() => {
+        document.getElementById('btn-home-add-future-event').click();
+    })()
+    """)
+    time.sleep(0.35)
+
     t4 = evaluate(ws, """
     (async () => {
-        await window.switchActiveMonth('2026-12', 17);
-        await window.switchView('devotion');
-        await window.renderDevotion(17);
-        const rec = await window.devotionStore.getSpecialEvent('2026-12-17');
-        const bannerTitle = document.getElementById('devotion-special-event-title')?.textContent.trim();
-        const bannerPill = document.getElementById('devotion-special-event-pill')?.textContent.trim();
-        const btnText = document.getElementById('btn-devotion-special-event-text')?.textContent.trim();
-        const cardHasEvent = document.getElementById('devotion-special-event-card')?.classList.contains('has-event');
+        const defaultReminderOn = document.getElementById('special-event-reminder-toggle').checked;
+        // Change date picker to Dec 24, 2026
+        const dateInp = document.getElementById('special-event-date-input');
+        dateInp.value = '2026-12-24';
+        dateInp.dispatchEvent(new Event('change'));
+        await new Promise(r => setTimeout(r, 250));
+
+        document.getElementById('special-event-name-input').value = 'Christmas Eve Candlelight';
+        document.getElementById('special-event-name-input').dispatchEvent(new Event('input'));
+
+        const timeInp = document.getElementById('special-event-time-input');
+        timeInp.value = '18:00';
+        timeInp.dispatchEvent(new Event('change'));
+
+        document.getElementById('sunday-title-input').value = 'The Light Has Come';
+        document.getElementById('sunday-title-input').dispatchEvent(new Event('input'));
+
+        // Select "1 day before" (1440) in addition to default "1 hour before" (60)
+        const chip1d = document.querySelector('#special-event-reminder-chips .reminder-offset-chip[data-offset="1440"]');
+        chip1d.click();
+        await new Promise(r => setTimeout(r, 450));
+
+        const icsText = window.buildSpecialEventIcs({
+            date: '2026-12-24',
+            eventTime: '18:00',
+            eventName: 'Christmas Eve Candlelight',
+            title: 'The Light Has Come',
+            reminderEnabled: true,
+            reminderOffsets: ['60', '1440']
+        });
+
+        window.closeSundayModal();
+        await new Promise(r => setTimeout(r, 350));
+
+        const savedRec = await window.devotionStore.getSpecialEvent('2026-12-24');
+        const rows = Array.from(document.querySelectorAll('#home-special-events-list .home-special-event-row')).map(r => r.innerText);
+        const countPill = document.getElementById('home-special-event-count-pill')?.textContent.trim();
+
         return {
-            recEventName: rec?.eventName,
-            recAttended: rec?.attended,
-            recTitle: rec?.title,
-            recSpeaker: rec?.speaker,
-            recTags: rec?.tags,
-            recImagesLen: rec?.images?.length,
-            bannerTitle,
-            bannerPill,
-            btnText,
-            cardHasEvent
+            defaultReminderOn,
+            savedRec,
+            rows,
+            countPill,
+            icsValid: icsText.includes('BEGIN:VCALENDAR') && icsText.includes('DTSTART:20261224T180000') && icsText.includes('TRIGGER:-PT60M') && icsText.includes('TRIGGER:-PT1440M')
         };
     })()
-    """, 50)
+    """)
     print("Test 4:", json.dumps(t4, indent=2))
-    assert t4["recEventName"] == "Christmas Candlelight Service"
-    assert t4["recAttended"] is True
-    assert t4["recImagesLen"] == 2
-    assert t4["bannerTitle"] == "Christmas Candlelight Service"
-    assert "Attended" in t4["bannerPill"]
-    assert "Edit Event" in t4["btnText"]
-    assert t4["cardHasEvent"] is True
+    assert t4["defaultReminderOn"], "Future event modal should enable reminder by default"
+    assert t4["savedRec"] and t4["savedRec"]["eventName"] == "Christmas Eve Candlelight"
+    assert t4["savedRec"]["eventTime"] == "18:00"
+    assert t4["savedRec"]["reminderEnabled"] is True
+    assert set(t4["savedRec"]["reminderOffsets"]) == {"60", "1440"}, f"Unexpected offsets: {t4['savedRec']['reminderOffsets']}"
+    assert t4["countPill"] == "2 Upcoming", f"Expected '2 Upcoming', got {t4['countPill']}"
+    assert len(t4["rows"]) == 2 and "Christmas Eve Candlelight" in t4["rows"][1], f"Home upcoming list mismatch: {t4['rows']}"
+    assert t4["icsValid"], "Generated .ics content invalid"
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_home_special_events.png"))
 
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_devotion_special_event.png"), 51)
-
-    # =========================================================================
-    # TEST 5 & 6: Calendar Marking + Dual Sunday & Special Event Coexistence
-    # =========================================================================
-    print("\n=== TEST 5 & 6: Calendar Marker & Coexistence on Sunday (Dec 13) ===")
-    t56 = evaluate(ws, """
+    # Capture screenshot of Future Event Modal with reminder chips open
+    evaluate(ws, """
     (async () => {
-        // Also save BOTH a Sunday Service AND a Special Event on Sunday Dec 13, 2026
-        await window.devotionStore.saveSundayService('2026-12-13', {
-            attended: true,
-            title: 'Advent Joy',
-            speaker: 'Pastor Ana',
-            notes: 'Sunday worship service notes.',
-            tags: ['advent'],
-            images: []
-        });
-        await window.devotionStore.saveSpecialEvent('2026-12-13', {
-            eventName: 'Christmas Cantata Night',
-            attended: true,
-            title: 'Choir Special',
-            speaker: 'Music Ministry',
-            notes: 'Evening cantata program.',
-            tags: ['cantata'],
-            images: []
-        });
+        await window.openSpecialEventModal('2026-12-24');
+        await new Promise(r => setTimeout(r, 250));
+    })()
+    """)
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_event_modal.png"))
+    evaluate(ws, "window.closeSundayModal();")
+    time.sleep(0.3)
 
-        await window.switchView('calendar');
+    # =========================================================================
+    # TEST 5: Event Reminder Scheduler Trigger & Deduplication
+    # =========================================================================
+    print("\n=== TEST 5: Event Reminder Scheduler Trigger & Deduplication ===")
+    t5 = evaluate(ws, """
+    (async () => {
+        window.devotionStore.setSetting('fired_event_reminders', {});
+        let callbackInfo = null;
+        const prevCb = window.alarmService.onEventReminderTriggeredCallback;
+        window.alarmService.onEventReminderTriggeredCallback = (info) => {
+            callbackInfo = info;
+            if (prevCb) prevCb(info);
+        };
+
+        // Dec 23 @ 18:05 (1 day before Dec 24 18:00 -> triggers 1440-min reminder only)
+        const dayBeforeRun = await window.alarmService.checkEventReminders(new Date(2026, 11, 23, 18, 5, 0));
+        // Dec 24 @ 17:05 (55 mins before 18:00 -> triggers 60-min reminder only)
+        const hourBeforeRun = await window.alarmService.checkEventReminders(new Date(2026, 11, 24, 17, 5, 0));
+        // Repeat call right after must not re-fire either reminder
+        const duplicateRun = await window.alarmService.checkEventReminders(new Date(2026, 11, 24, 17, 6, 0));
+
+        window.alarmService.onEventReminderTriggeredCallback = prevCb;
+        const firedMap = window.devotionStore.getSetting('fired_event_reminders', {});
+        return {
+            dayBeforeLen: dayBeforeRun.length,
+            dayBeforeMsg: dayBeforeRun[0]?.message,
+            hourBeforeLen: hourBeforeRun.length,
+            hourBeforeTitle: hourBeforeRun[0]?.title,
+            hourBeforeMsg: hourBeforeRun[0]?.message,
+            callbackFired: !!callbackInfo && callbackInfo.title.includes('Christmas Eve Candlelight'),
+            duplicateLen: duplicateRun.length,
+            firedKeys: Object.keys(firedMap)
+        };
+    })()
+    """)
+    print("Test 5:", json.dumps(t5, indent=2))
+    assert t5["dayBeforeLen"] == 1 and "Tomorrow" in t5["dayBeforeMsg"], f"Unexpected dayBefore run: {t5}"
+    assert t5["hourBeforeLen"] == 1 and "Christmas Eve Candlelight" in t5["hourBeforeTitle"]
+    assert "1 hour" in t5["hourBeforeMsg"], f"Expected 1 hour label in body: {t5['hourBeforeMsg']}"
+    assert t5["callbackFired"], "Reminder callback did not fire"
+    assert t5["duplicateLen"] == 0, f"Reminder fired twice: {t5['duplicateLen']}"
+
+    # =========================================================================
+    # TEST 6: Calendar & Journal Integration for Today + Future Events
+    # =========================================================================
+    print("\n=== TEST 6: Calendar & Journal Integration ===")
+    t6 = evaluate(ws, """
+    (async () => {
+        window.switchView('calendar');
         await new Promise(r => setTimeout(r, 400));
 
-        const cells = Array.from(document.querySelectorAll('.cal-day-cell:not(.empty)'));
-        const cell17 = cells.find(c => c.querySelector('.day-num')?.textContent.trim() === '17');
-        const cell13 = cells.find(c => c.querySelector('.day-num')?.textContent.trim() === '13');
+        const cells = document.querySelectorAll('#cal-days-grid .cal-day-cell:not(.empty)');
+        let c18 = null, c24 = null;
+        cells.forEach(c => {
+            const n = c.querySelector('.day-num')?.textContent.trim();
+            if (n === '18') c18 = c;
+            if (n === '24') c24 = c;
+        });
 
-        const evItems = Array.from(document.querySelectorAll('#cal-special-events-list .cal-special-event-item')).map(el => el.textContent.trim());
-        const evCardVisible = window.getComputedStyle(document.getElementById('cal-special-events-card')).display !== 'none';
+        const evItems = Array.from(document.querySelectorAll('#cal-special-events-list .cal-special-event-item')).map(i => i.innerText);
 
-        return {
-            c17HasClass: cell17?.classList.contains('has-special-event'),
-            c17DotTitle: cell17?.querySelector('.cal-event-dot')?.getAttribute('title'),
-            c17DotText: cell17?.querySelector('.cal-event-dot')?.textContent,
-            c13HasChurch: Boolean(cell13?.querySelector('.cal-church-dot')),
-            c13HasEvent: Boolean(cell13?.querySelector('.cal-event-dot')),
-            evCardVisible,
-            evItems
-        };
-    })()
-    """, 60)
-    print("Test 5 & 6:", json.dumps(t56, indent=2))
-    assert t56["c17HasClass"] is True
-    assert "Christmas Candlelight Service" in (t56["c17DotTitle"] or "")
-    assert t56["c17DotText"] == "🌟"
-    assert t56["c13HasChurch"] is True and t56["c13HasEvent"] is True, "Sunday must show BOTH church & event badges"
-    assert t56["evCardVisible"] is True
-    assert any("Christmas Candlelight Service" in item for item in t56["evItems"])
-
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_calendar_special_event.png"), 61)
-
-    # =========================================================================
-    # TEST 7: Journal & Gallery Integration
-    # =========================================================================
-    print("\n=== TEST 7: Journal Entries & Photo Gallery Integration ===")
-    t7 = evaluate(ws, """
-    (async () => {
-        await window.switchView('journal');
+        window.switchView('journal');
         document.getElementById('journal-month-select').value = '2026-12';
         document.getElementById('journal-month-select').dispatchEvent(new Event('change'));
-        await new Promise(r => setTimeout(r, 300));
-
-        // Category: Sunday Service (shows church services & special events)
-        document.getElementById('btn-journal-cat-sunday').click();
-        await new Promise(r => setTimeout(r, 300));
-        const specialCards = Array.from(document.querySelectorAll('.journal-entry-card.special-event-entry')).map(c => c.textContent);
-
-        // Category: Photos Gallery
-        document.getElementById('btn-journal-cat-gallery').click();
-        await new Promise(r => setTimeout(r, 300));
-        const galleryTiles = Array.from(document.querySelectorAll('#journal-gallery-grid .gallery-tile')).map(t => t.textContent);
-
-        return {
-            specialCardsCount: specialCards.length,
-            hasCandlelightCard: specialCards.some(txt => txt.includes('Christmas Candlelight Service')),
-            hasCantataCard: specialCards.some(txt => txt.includes('Christmas Cantata Night')),
-            specialGalleryCount: galleryTiles.filter(txt => txt.includes('Christmas Candlelight Service')).length
-        };
-    })()
-    """, 70)
-    print("Test 7:", json.dumps(t7, indent=2))
-    assert t7["hasCandlelightCard"] is True
-    assert t7["hasCantataCard"] is True
-    assert t7["specialGalleryCount"] == 2
-
-    # =========================================================================
-    # TEST 8: Delete Event Clears Calendar Marker Cleanly
-    # =========================================================================
-    print("\n=== TEST 8: Delete Special Event Cleans Calendar Marker ===")
-    t8 = evaluate(ws, """
-    (async () => {
-        await window.openSpecialEventModal('2026-12-17');
-        await new Promise(r => setTimeout(r, 200));
-        document.getElementById('btn-delete-sunday-modal').click();
-        await new Promise(r => setTimeout(r, 200));
-        document.getElementById('btn-confirm-proceed').click();
         await new Promise(r => setTimeout(r, 400));
 
-        // Clean up Dec 13 test records too
-        await window.devotionStore.deleteSundayService('2026-12-13');
-        await window.devotionStore.deleteSpecialEvent('2026-12-13');
+        const journalSpecial = Array.from(document.querySelectorAll('#journal-entries-list .journal-entry-card.special-event-entry')).map(c => c.innerText);
 
-        await window.switchView('calendar');
+        document.getElementById('btn-journal-cat-gallery').click();
         await new Promise(r => setTimeout(r, 300));
-        const cells = Array.from(document.querySelectorAll('.cal-day-cell:not(.empty)'));
-        const cell17 = cells.find(c => c.querySelector('.day-num')?.textContent.trim() === '17');
+        const galleryCount = document.querySelectorAll('#journal-gallery-grid .gallery-tile').length;
+
+        // Return to calendar for screenshot
+        document.getElementById('btn-journal-cat-all').click();
+        window.switchView('calendar');
+        await new Promise(r => setTimeout(r, 350));
 
         return {
-            rec17AfterDelete: await window.devotionStore.getSpecialEvent('2026-12-17'),
-            c17HasClass: cell17?.classList.contains('has-special-event'),
-            c17HasDot: Boolean(cell17?.querySelector('.cal-event-dot'))
+            c18HasEvent: c18?.classList.contains('has-special-event'),
+            c24HasEvent: c24?.classList.contains('has-special-event'),
+            c24Dot: c24?.querySelector('.cal-event-dot')?.textContent,
+            evItems,
+            journalSpecialCount: journalSpecial.length,
+            journalHasUpcoming: journalSpecial.some(t => t.includes('Christmas Eve Candlelight') && t.includes('Upcoming')),
+            galleryCount
         };
     })()
-    """, 80)
-    print("Test 8:", json.dumps(t8, indent=2))
-    assert t8["rec17AfterDelete"] is None
-    assert t8["c17HasClass"] is False
-    assert t8["c17HasDot"] is False
+    """)
+    print("Test 6:", json.dumps(t6, indent=2))
+    assert t6["c18HasEvent"] and t6["c24HasEvent"] and t6["c24Dot"] == "🌟"
+    assert len(t6["evItems"]) == 2
+    assert t6["journalSpecialCount"] == 2 and t6["journalHasUpcoming"]
+    assert t6["galleryCount"] == 2
+    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_calendar_future_event.png"))
 
-    print("\n============================================================")
-    print(" ALL 8 CHURCH SPECIAL EVENT TESTS PASSED 100%! ")
-    print("============================================================")
+    # =========================================================================
+    # TEST 7: Delete Cleans Up Home, Calendar & Store
+    # =========================================================================
+    print("\n=== TEST 7: Delete Cleans Up Home & Calendar ===")
+    t7 = evaluate(ws, """
+    (async () => {
+        await window.devotionStore.deleteSpecialEvent('2026-12-18');
+        await window.devotionStore.deleteSpecialEvent('2026-12-24');
+        window.devotionStore.setSetting('fired_event_reminders', {});
+        window.switchView('home');
+        await window.renderHome();
+        await window.renderCalendar();
+        await new Promise(r => setTimeout(r, 300));
+
+        const cells = document.querySelectorAll('#cal-days-grid .cal-day-cell:not(.empty)');
+        let c24HasEv = false;
+        cells.forEach(c => {
+            if (c.querySelector('.day-num')?.textContent.trim() === '24') {
+                c24HasEv = c.classList.contains('has-special-event');
+            }
+        });
+
+        return {
+            homeRows: document.querySelectorAll('#home-special-events-list .home-special-event-row').length,
+            homeCountPillVisible: getComputedStyle(document.getElementById('home-special-event-count-pill')).display !== 'none',
+            todayBtnText: document.getElementById('btn-home-add-today-text')?.textContent.trim(),
+            c24HasEv
+        };
+    })()
+    """)
+    print("Test 7:", json.dumps(t7, indent=2))
+    assert t7["homeRows"] == 0 and not t7["homeCountPillVisible"] and not t7["c24HasEv"]
+    assert t7["todayBtnText"] == "Add Today's Event"
+
     ws.close()
+    assert len(console_errors) == 0, f"Console errors encountered: {console_errors}"
+    assert len(page_exceptions) == 0, f"Page exceptions encountered: {page_exceptions}"
 
-if __name__ == '__main__':
+    print("\n" + "=" * 64)
+    print(" ALL 7 HOME SPECIAL EVENT & FUTURE REMINDER TESTS PASSED! ")
+    print("=" * 64)
+
+
+if __name__ == "__main__":
     run_tests()

@@ -140,6 +140,26 @@
                   <span id="home-sunday-action-text">Record Sunday Service Notes</span>
                 </button>
               </div>
+
+              <!-- Church Special Events Card (Today & Upcoming Future Events + Reminders) -->
+              <div class="home-special-event-card" id="home-special-event-card">
+                <div class="sunday-home-top">
+                  <div class="home-special-event-badge"><span>🌟</span> Church Special Events</div>
+                  <div class="home-special-event-count-pill" id="home-special-event-count-pill" style="display: none;">0 Upcoming</div>
+                </div>
+                <p class="sunday-home-desc" id="home-special-event-desc">Record today’s church special event or schedule upcoming events with reminders.</p>
+                <div class="home-special-events-list" id="home-special-events-list" style="display: none;"></div>
+                <div class="home-special-event-actions">
+                  <button type="button" class="btn-home-event-primary" id="btn-home-add-today-event">
+                    <span id="btn-home-add-today-icon">➕</span>
+                    <span id="btn-home-add-today-text">Add Today's Event</span>
+                  </button>
+                  <button type="button" class="btn-home-event-secondary" id="btn-home-add-future-event">
+                    <span>📅</span>
+                    <span>Add Future Event</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -269,23 +289,6 @@
         <div class="devotion-responsive-grid">
           <!-- Main Scripture Reading Column -->
           <div class="devotion-reading-col">
-            <!-- Church Special Event Option (Today / Active Devotion Day) -->
-            <div class="devotion-special-event-card" id="devotion-special-event-card">
-              <div class="special-event-banner-left">
-                <span class="special-event-banner-icon">🌟</span>
-                <div class="special-event-banner-meta">
-                  <div class="special-event-title-row">
-                    <span class="special-event-banner-title" id="devotion-special-event-title">Church Special Event</span>
-                    <span class="sunday-attendance-pill" id="devotion-special-event-pill" style="display: none;">✓ Saved</span>
-                  </div>
-                  <div class="special-event-banner-sub" id="devotion-special-event-sub">Add a special service, revival, or church event for this day</div>
-                </div>
-              </div>
-              <button type="button" class="btn-special-event-action" id="btn-devotion-special-event" title="Add or edit a Church Special Event for this day">
-                <span id="btn-devotion-special-event-icon">➕</span> <span id="btn-devotion-special-event-text">Add Event</span>
-              </button>
-            </div>
-
             <!-- Scripture Passage Quick Jump Tabs -->
             <div class="passage-tabs" id="passage-tabs">
               <button class="passage-tab active" data-target="all">All Readings (6)</button>
@@ -1216,6 +1219,53 @@
               <span>🌟</span> Event Name
             </label>
             <input type="text" class="sunday-field-input" id="special-event-name-input" placeholder="e.g. Christmas Candlelight Service, Prayer &amp; Fasting Night..." maxlength="120" autocomplete="off">
+          </div>
+
+          <!-- Event Date & Time Picker (Church Special Event Mode) -->
+          <div class="sunday-field-group" id="special-event-datetime-group" style="display: none;">
+            <div class="special-event-datetime-row">
+              <div class="special-event-datetime-col">
+                <label class="sunday-field-label" for="special-event-date-input">
+                  <span>📅</span> Event Date
+                </label>
+                <input type="date" class="sunday-field-input" id="special-event-date-input">
+              </div>
+              <div class="special-event-datetime-col">
+                <label class="sunday-field-label" for="special-event-time-input">
+                  <span>⏰</span> Start Time
+                </label>
+                <input type="time" class="sunday-field-input" id="special-event-time-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Reminder Controls (Church Special Event Mode) -->
+          <div class="special-event-reminder-box" id="special-event-reminder-group" style="display: none;">
+            <label class="special-event-reminder-toggle-row" for="special-event-reminder-toggle">
+              <input type="checkbox" id="special-event-reminder-toggle" class="sunday-attendance-checkbox">
+              <span class="sunday-checkbox-custom"></span>
+              <div class="sunday-attendance-text">
+                <span class="sunday-attendance-main">🔔 Set Event Reminder</span>
+                <span class="sunday-attendance-sub">Receive chime &amp; notification alerts before this event</span>
+              </div>
+            </label>
+            <div class="special-event-reminder-options" id="special-event-reminder-options" style="display: none;">
+              <div class="reminder-chips-label">Remind me:</div>
+              <div class="reminder-chips-grid" id="special-event-reminder-chips">
+                <button type="button" class="reminder-offset-chip" data-offset="0">At start time</button>
+                <button type="button" class="reminder-offset-chip" data-offset="15">15 min before</button>
+                <button type="button" class="reminder-offset-chip" data-offset="60">1 hour before</button>
+                <button type="button" class="reminder-offset-chip" data-offset="1440">1 day before</button>
+                <button type="button" class="reminder-offset-chip" data-offset="morning">Morning of (8 AM)</button>
+              </div>
+              <div class="special-event-notif-nudge" id="special-event-notif-nudge" style="display: none;">
+                <span>🔕 Enable browser notifications for background alerts</span>
+                <button type="button" class="btn-enable-event-notif" id="btn-event-enable-notif">Enable</button>
+              </div>
+            </div>
+            <button type="button" class="btn-export-ics" id="btn-export-event-ics">
+              <span>📆</span> Add to Device Calendar (.ics)
+            </button>
           </div>
 
           <!-- Sermon Title Field -->

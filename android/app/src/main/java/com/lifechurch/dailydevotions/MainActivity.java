@@ -2,11 +2,13 @@ package com.lifechurch.dailydevotions;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ClipData;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -388,6 +390,46 @@ public class MainActivity extends AppCompatActivity {
             if (nm != null) {
                 nm.notify((int) (System.currentTimeMillis() & 0xFFFFFFF), builder.build());
             }
+        }
+
+        @JavascriptInterface
+        public void scheduleEventReminder(String key, long triggerAtMillis, String title, String body) {
+            if (key == null || key.isEmpty() || triggerAtMillis <= System.currentTimeMillis()) return;
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return;
+                int reqCode = key.hashCode() & 0x7fffffff;
+                Intent intent = new Intent(MainActivity.this, EventReminderReceiver.class);
+                intent.putExtra("title", title != null ? title : "Church Special Event Reminder");
+                intent.putExtra("body", body != null ? body : "Upcoming Church Special Event");
+                intent.putExtra("notifId", reqCode);
+                PendingIntent pi = PendingIntent.getBroadcast(
+                        MainActivity.this,
+                        reqCode,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                );
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void cancelEventReminder(String key) {
+            if (key == null || key.isEmpty()) return;
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return;
+                int reqCode = key.hashCode() & 0x7fffffff;
+                Intent intent = new Intent(MainActivity.this, EventReminderReceiver.class);
+                PendingIntent pi = PendingIntent.getBroadcast(
+                        MainActivity.this,
+                        reqCode,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                );
+                am.cancel(pi);
+                pi.cancel();
+            } catch (Exception ignored) {}
         }
 
         private byte[] decodeDataUrl(String dataUrl) {

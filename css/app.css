@@ -5665,93 +5665,280 @@ input:checked + .slider:before {
 }
 
 /* ==========================================================================
-   CHURCH SPECIAL EVENT BANNER, CALENDAR MARKER & JOURNAL STYLES
+   HOME CHURCH SPECIAL EVENTS, FUTURE SCHEDULER, CALENDAR & JOURNAL STYLES
    ========================================================================== */
-.devotion-special-event-card {
+.home-special-event-card {
+  margin-top: 14px;
   background: linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, rgba(245, 158, 11, 0.08) 100%);
-  border: 1px solid rgba(167, 139, 250, 0.32);
-  border-radius: var(--radius-md);
-  padding: 11px 14px;
-  margin-bottom: 16px;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.home-special-event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(139, 92, 246, 0.22);
+  color: #ddd6fe;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+}
+
+.home-special-event-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--accent-gold-light);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+}
+
+.home-special-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.home-special-event-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-}
-
-.devotion-special-event-card.has-event {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, rgba(245, 158, 11, 0.16) 100%);
-  border-color: rgba(245, 158, 11, 0.5);
-}
-
-.special-event-banner-left {
-  display: flex;
-  align-items: center;
   gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.home-special-event-row:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(139, 92, 246, 0.18);
+  transform: translateY(-1px);
+}
+
+.home-special-event-row-info {
   min-width: 0;
   flex: 1;
 }
 
-.special-event-banner-icon {
-  font-size: 1.35rem;
-  flex-shrink: 0;
-}
-
-.special-event-banner-meta {
-  min-width: 0;
-  flex: 1;
-}
-
-.special-event-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.special-event-banner-title {
-  font-size: 0.9rem;
+.home-special-event-row-name {
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--text-primary);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.special-event-banner-sub {
-  font-size: 0.76rem;
+.home-special-event-row-meta {
+  font-size: 0.74rem;
   color: var(--text-secondary);
   margin-top: 2px;
-  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.btn-special-event-action {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(109, 40, 217, 0.95));
-  color: #ffffff;
-  border: none;
-  border-radius: var(--radius-full);
-  padding: 8px 14px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
+.home-special-event-row-badges {
+  display: flex;
   align-items: center;
   gap: 5px;
-  white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(109, 40, 217, 0.35);
-  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.btn-special-event-action:hover {
+.home-event-countdown-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(139, 92, 246, 0.25);
+  color: #e9d5ff;
+  border: 1px solid rgba(167, 139, 250, 0.4);
+}
+
+.home-event-countdown-pill.is-today {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.home-event-bell-pill {
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--accent-gold-light);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.home-special-event-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-home-event-primary,
+.btn-home-event-secondary {
+  flex: 1;
+  min-width: 145px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-home-event-primary {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.92), rgba(109, 40, 217, 0.96));
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.32);
+}
+
+.btn-home-event-secondary {
+  background: rgba(15, 23, 42, 0.5);
+  color: #e9d5ff;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+}
+
+.btn-home-event-primary:hover,
+.btn-home-event-secondary:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
-.devotion-special-event-card.has-event .btn-special-event-action {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+/* Modal Date/Time & Reminder Controls */
+.special-event-datetime-row {
+  display: flex;
+  gap: 10px;
+}
+
+.special-event-datetime-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.special-event-reminder-box {
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.special-event-reminder-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.special-event-reminder-options {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(167, 139, 250, 0.22);
+}
+
+.reminder-chips-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.reminder-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reminder-offset-chip {
+  background: rgba(15, 23, 42, 0.55);
+  color: var(--text-secondary);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: var(--radius-full);
+  padding: 6px 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.reminder-offset-chip.active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(109, 40, 217, 0.95));
+  color: #ffffff;
+  border-color: rgba(196, 181, 253, 0.65);
+  box-shadow: 0 2px 8px rgba(109, 40, 217, 0.3);
+}
+
+.special-event-notif-nudge {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 0.74rem;
+  color: var(--accent-gold-light);
+}
+
+.btn-enable-event-notif {
+  background: var(--accent-gold);
   color: #0b0f19;
-  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-export-ics {
+  margin-top: 10px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-export-ics:hover {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: rgba(167, 139, 250, 0.45);
 }
 
 /* Calendar Special Event Marker (top-right opposite .cal-church-dot) */
@@ -5841,22 +6028,86 @@ input:checked + .slider:before {
 }
 
 /* Light Mode Overrides */
-[data-theme="light"] .devotion-special-event-card {
+[data-theme="light"] .home-special-event-card {
   background: linear-gradient(135deg, #f5f3ff 0%, #fffbeb 100%);
-  border-color: rgba(124, 58, 237, 0.28);
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+  border-color: rgba(124, 58, 237, 0.3);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
-[data-theme="light"] .devotion-special-event-card.has-event {
-  border-color: rgba(217, 119, 6, 0.45);
+[data-theme="light"] .home-special-event-badge {
+  background: #ede9fe;
+  color: #5b21b6;
+  border-color: rgba(124, 58, 237, 0.35);
 }
 
-[data-theme="light"] .special-event-banner-title {
+[data-theme="light"] .home-special-event-count-pill {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+[data-theme="light"] .home-special-event-row {
+  background: #ffffff;
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+[data-theme="light"] .home-special-event-row:hover {
+  background: #f5f3ff;
+  border-color: rgba(124, 58, 237, 0.45);
+}
+
+[data-theme="light"] .home-special-event-row-name {
   color: #1e1b4b;
 }
 
-[data-theme="light"] .special-event-banner-sub {
+[data-theme="light"] .home-event-countdown-pill {
+  background: #ede9fe;
   color: #5b21b6;
+  border-color: rgba(124, 58, 237, 0.3);
+}
+
+[data-theme="light"] .home-event-countdown-pill.is-today {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+[data-theme="light"] .home-event-bell-pill {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+[data-theme="light"] .btn-home-event-secondary {
+  background: #ffffff;
+  color: #5b21b6;
+  border-color: rgba(124, 58, 237, 0.4);
+}
+
+[data-theme="light"] .special-event-reminder-box {
+  background: #f5f3ff;
+  border-color: rgba(124, 58, 237, 0.25);
+}
+
+[data-theme="light"] .reminder-offset-chip {
+  background: #ffffff;
+  color: #475569;
+  border-color: rgba(100, 116, 139, 0.3);
+}
+
+[data-theme="light"] .reminder-offset-chip.active {
+  color: #ffffff;
+}
+
+[data-theme="light"] .special-event-notif-nudge {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+[data-theme="light"] .btn-export-ics {
+  background: #ffffff;
+  color: #1e293b;
 }
 
 [data-theme="light"] .cal-day-cell.has-special-event {
