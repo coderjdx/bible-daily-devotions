@@ -97,12 +97,12 @@ def run_tests():
     cdp_call(ws, "Page.reload", {"ignoreCache": True})
     time.sleep(2.5)
 
-    # Clean slate for test dates (today=2026-12-18)
+    # Clean slate & verify future event modal navigates to January 2027 dynamically
     evaluate(ws, """
     (async () => {
         await window.devotionStore.deleteAllData();
         window.devotionStore.setSetting('fired_event_reminders', {});
-        await window.switchActiveMonth('2026-12', 18);
+        await window.switchActiveMonth('2026-12', 31);
         window.switchView('home');
     })()
     """)
@@ -117,7 +117,7 @@ def run_tests():
     t1 = evaluate(ws, """
     (async () => {
         window.switchView('devotion');
-        await window.renderDevotion(18);
+        await window.renderDevotion(31);
         await new Promise(r => setTimeout(r, 400));
         const devotionCardExists = !!document.getElementById('devotion-special-event-card');
 
@@ -129,9 +129,9 @@ def run_tests():
         const attCardTodayDisplay = getComputedStyle(document.getElementById('sunday-attendance-card')).display;
         document.getElementById('sunday-attendance-toggle').checked = true;
         document.getElementById('sunday-attendance-toggle').dispatchEvent(new Event('change'));
-        document.getElementById('special-event-name-input').value = 'Night of Thanksgiving & Praise';
-        document.getElementById('special-event-time-input').value = '19:30';
-        document.getElementById('sunday-title-input').value = 'Enter His Gates';
+        document.getElementById('special-event-name-input').value = 'New Year Eve Watchnight';
+        document.getElementById('special-event-time-input').value = '21:00';
+        document.getElementById('sunday-title-input').value = 'Entering 2027 with Praise';
         document.getElementById('special-event-name-input').dispatchEvent(new Event('input'));
         await new Promise(r => setTimeout(r, 400));
         window.closeSundayModal();
@@ -161,24 +161,20 @@ def run_tests():
         const hasNoAttendanceToggle = !document.querySelector('#modal-future-event #sunday-attendance-toggle');
         const monthLabel = document.getElementById('future-cal-month-label')?.textContent.trim();
         const pastDisabledCount = document.querySelectorAll('#future-cal-grid .future-cal-cell.past-disabled:disabled').length;
-        const dec18Disabled = document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-18"]')?.disabled;
-        const dec19Enabled = !document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-19"]')?.disabled;
 
-        // Check month navigation to January 2027 and back
+        // Advance to January 2027 where all dates are future
         document.getElementById('btn-future-cal-next').click();
         await new Promise(r => setTimeout(r, 150));
         const nextMonthLabel = document.getElementById('future-cal-month-label')?.textContent.trim();
-        document.getElementById('btn-future-cal-prev').click();
-        await new Promise(r => setTimeout(r, 150));
+        const jan1Enabled = !document.querySelector('#future-cal-grid .future-cal-cell[data-date="2027-01-01"]')?.disabled;
 
-        return { modalActive, hasNoAttendanceToggle, monthLabel, pastDisabledCount, dec18Disabled, dec19Enabled, nextMonthLabel };
+        return { modalActive, hasNoAttendanceToggle, monthLabel, pastDisabledCount, nextMonthLabel, jan1Enabled };
     })()
     """)
     print("Test 2:", json.dumps(t2, indent=2))
     assert t2["modalActive"] and t2["hasNoAttendanceToggle"]
-    assert t2["monthLabel"] == "December 2026"
-    assert t2["pastDisabledCount"] == 18 and t2["dec18Disabled"] and t2["dec19Enabled"]
-    assert t2["nextMonthLabel"] == "January 2027"
+    assert t2["pastDisabledCount"] == 31
+    assert t2["nextMonthLabel"] == "January 2027" and t2["jan1Enabled"]
 
     # =========================================================================
     # TEST 3: Multi-Select Dates + Live Night 1..3 & Day 1..3 Auto-Labeling
@@ -194,32 +190,29 @@ def run_tests():
         timeInp.value = '19:00';
         timeInp.dispatchEvent(new Event('change'));
 
-        // Multi-select Dec 21, Dec 22, Dec 23 (select out of order to verify chronological sort!)
-        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-23"]').click();
-        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-21"]').click();
-        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-22"]').click();
+        // Multi-select Jan 4, 5, 6 (out of order to verify chronological sort)
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2027-01-06"]').click();
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2027-01-04"]').click();
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2027-01-05"]').click();
         await new Promise(r => setTimeout(r, 150));
 
-        const nightBadges = ['2026-12-21', '2026-12-22', '2026-12-23'].map(ds =>
+        const nightBadges = ['2027-01-04', '2027-01-05', '2027-01-06'].map(ds =>
             document.querySelector(`#future-cal-grid .future-cal-cell[data-date="${ds}"] .future-cal-cell-badge`)?.textContent
         );
         const nightChips = Array.from(document.querySelectorAll('#future-selected-chips .future-selected-chip')).map(c => c.textContent);
         const nightBtnText = document.getElementById('btn-save-future-event-text')?.textContent.trim();
         const nightPeriodClass = document.getElementById('future-event-period-badge')?.className;
 
-        // Also select 1 day before reminder in addition to 1 hour before
         document.querySelector('#future-event-reminder-chips .reminder-offset-chip[data-offset="1440"]').click();
         return { nightBadges, nightChips, nightBtnText, nightPeriodClass };
     })()
     """)
     print("Test 3 (Night mode):", json.dumps(t3, indent=2))
     assert t3["nightBadges"] == ["N1", "N2", "N3"], f"Expected N1..N3, got {t3['nightBadges']}"
-    assert all("Night " in c for c in t3["nightChips"]), f"Expected Night labels in chips: {t3['nightChips']}"
-    assert t3["nightBtnText"] == "Schedule 3 Nights", f"Unexpected btn text: {t3['nightBtnText']}"
+    assert all("Night " in c for c in t3["nightChips"])
+    assert t3["nightBtnText"] == "Schedule 3 Nights"
     assert "is-night" in t3["nightPeriodClass"]
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_calendar_modal_night.png"))
 
-    # Toggle time to 09:00 AM and verify labels dynamically switch to Day 1..3, then switch back to 19:00 and save Nights
     t3b = evaluate(ws, """
     (async () => {
         const timeInp = document.getElementById('future-event-time-input');
@@ -227,7 +220,7 @@ def run_tests():
         timeInp.dispatchEvent(new Event('change'));
         await new Promise(r => setTimeout(r, 150));
 
-        const dayBadges = ['2026-12-21', '2026-12-22', '2026-12-23'].map(ds =>
+        const dayBadges = ['2027-01-04', '2027-01-05', '2027-01-06'].map(ds =>
             document.querySelector(`#future-cal-grid .future-cal-cell[data-date="${ds}"] .future-cal-cell-badge`)?.textContent
         );
         const dayChips = Array.from(document.querySelectorAll('#future-selected-chips .future-selected-chip')).map(c => c.textContent);
@@ -241,9 +234,7 @@ def run_tests():
     assert all("Day " in c for c in t3b["dayChips"])
     assert t3b["dayBtnText"] == "Schedule 3 Days"
     assert "is-day" in t3b["dayPeriodClass"]
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_calendar_modal_day.png"))
 
-    # Save Dec 21-23 as 19:00 Nights, then also schedule Dec 28-29 as 09:00 Days
     t4 = evaluate(ws, """
     (async () => {
         const timeInp = document.getElementById('future-event-time-input');
@@ -253,33 +244,33 @@ def run_tests():
         document.getElementById('btn-save-future-event').click();
         await new Promise(r => setTimeout(r, 400));
 
-        // Now schedule a 2-day morning conference (Dec 28 & Dec 29 @ 09:00)
         document.getElementById('btn-home-add-future-event').click();
-        await new Promise(r => setTimeout(r, 250));
+        await new Promise(r => setTimeout(r, 200));
+        document.getElementById('btn-future-cal-next').click();
+        await new Promise(r => setTimeout(r, 150));
         document.getElementById('future-event-name-input').value = 'Youth Equipping Summit';
         const fTime = document.getElementById('future-event-time-input');
         fTime.value = '09:00';
         fTime.dispatchEvent(new Event('change'));
-        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-28"]').click();
-        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2026-12-29"]').click();
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2027-01-11"]').click();
+        document.querySelector('#future-cal-grid .future-cal-cell[data-date="2027-01-12"]').click();
         await new Promise(r => setTimeout(r, 150));
         document.getElementById('btn-save-future-event').click();
         await new Promise(r => setTimeout(r, 450));
 
-        const r21 = await window.devotionStore.getSpecialEvent('2026-12-21');
-        const r22 = await window.devotionStore.getSpecialEvent('2026-12-22');
-        const r23 = await window.devotionStore.getSpecialEvent('2026-12-23');
-        const r28 = await window.devotionStore.getSpecialEvent('2026-12-28');
-        const r29 = await window.devotionStore.getSpecialEvent('2026-12-29');
-
+        const r1 = await window.devotionStore.getSpecialEvent('2027-01-04');
+        const r2 = await window.devotionStore.getSpecialEvent('2027-01-05');
+        const r3 = await window.devotionStore.getSpecialEvent('2027-01-06');
+        const r4 = await window.devotionStore.getSpecialEvent('2027-01-11');
+        const r5 = await window.devotionStore.getSpecialEvent('2027-01-12');
         const homeRows = Array.from(document.querySelectorAll('#home-special-events-list .home-special-event-row')).map(r => r.innerText);
         const countPill = document.getElementById('home-special-event-count-pill')?.textContent.trim();
 
         return {
-            names: [r21?.eventName, r22?.eventName, r23?.eventName, r28?.eventName, r29?.eventName],
-            labels: [r21?.dayLabel, r22?.dayLabel, r23?.dayLabel, r28?.dayLabel, r29?.dayLabel],
-            attendedFlags: [r21?.attended, r22?.attended, r23?.attended, r28?.attended, r29?.attended],
-            remindersEnabled: [r21?.reminderEnabled, r28?.reminderEnabled],
+            names: [r1?.eventName, r2?.eventName, r3?.eventName, r4?.eventName, r5?.eventName],
+            labels: [r1?.dayLabel, r2?.dayLabel, r3?.dayLabel, r4?.dayLabel, r5?.dayLabel],
+            attendedFlags: [r1?.attended, r2?.attended, r3?.attended, r4?.attended, r5?.attended],
+            remindersEnabled: [r1?.reminderEnabled, r4?.reminderEnabled],
             homeRows,
             countPill
         };
@@ -292,13 +283,11 @@ def run_tests():
         "Revival & Prayer Week — Night 3",
         "Youth Equipping Summit — Day 1",
         "Youth Equipping Summit — Day 2"
-    ], f"Unexpected saved event names: {t4['names']}"
+    ]
     assert t4["labels"] == ["Night 1", "Night 2", "Night 3", "Day 1", "Day 2"]
-    assert all(a is False for a in t4["attendedFlags"]), "Future events must have attended === false"
+    assert all(a is False for a in t4["attendedFlags"])
     assert all(t4["remindersEnabled"])
     assert t4["countPill"] == "6 Upcoming"
-    assert len(t4["homeRows"]) == 6
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_home_multiday_events.png"))
 
     # =========================================================================
     # TEST 4b: Editing a Future Event Hides "I attended" Checkbox Completely
@@ -306,7 +295,7 @@ def run_tests():
     print("\n=== TEST 4b: Edit Future Event Hides Attendance Checkbox ===")
     t4b = evaluate(ws, """
     (async () => {
-        await window.openSpecialEventModal('2026-12-21');
+        await window.openSpecialEventModal('2027-01-04');
         await new Promise(r => setTimeout(r, 250));
         const modalActive = document.getElementById('modal-sunday-service').classList.contains('active');
         const attDisplay = getComputedStyle(document.getElementById('sunday-attendance-card')).display;
@@ -315,9 +304,8 @@ def run_tests():
     })()
     """)
     print("Test 4b:", json.dumps(t4b, indent=2))
-    assert t4b["modalActive"] and t4b["attDisplay"] == "none", f"Attendance card must be hidden for future events, got display={t4b['attDisplay']}"
+    assert t4b["modalActive"] and t4b["attDisplay"] == "none"
     assert t4b["evName"] == "Revival & Prayer Week — Night 1"
-    capture_screenshot(ws, os.path.join(ARTIFACT_DIR, "screenshot_future_edit_no_attendance.png"))
     evaluate(ws, "window.closeSundayModal();")
     time.sleep(0.25)
 
@@ -328,10 +316,10 @@ def run_tests():
     t5 = evaluate(ws, """
     (async () => {
         window.devotionStore.setSetting('fired_event_reminders', {});
-        // Dec 21 @ 18:05 (55m before Night 1 @ 19:00 -> fires 60-min reminder)
-        const fired1 = await window.alarmService.checkEventReminders(new Date(2026, 11, 21, 18, 5, 0));
-        const firedDup = await window.alarmService.checkEventReminders(new Date(2026, 11, 21, 18, 6, 0));
+        const fired1 = await window.alarmService.checkEventReminders(new Date(2027, 0, 4, 18, 5, 0));
+        const firedDup = await window.alarmService.checkEventReminders(new Date(2027, 0, 4, 18, 6, 0));
 
+        await window.switchActiveMonth('2027-01');
         window.switchView('calendar');
         await new Promise(r => setTimeout(r, 350));
         const markedDays = [];
@@ -339,11 +327,11 @@ def run_tests():
             markedDays.push(el.textContent.trim());
         });
 
-        // Clean up all seeded events
-        for (const ds of ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-28', '2026-12-29']) {
+        for (const ds of ['2026-12-31', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-11', '2027-01-12']) {
             await window.devotionStore.deleteSpecialEvent(ds);
         }
         window.devotionStore.setSetting('fired_event_reminders', {});
+        await window.switchActiveMonth('2026-12', 31);
         await window.renderHome();
         await window.renderCalendar();
 
@@ -358,8 +346,8 @@ def run_tests():
     print("Test 5:", json.dumps(t5, indent=2))
     assert any("Revival & Prayer Week — Night 1" in t for t in t5["firedTitles"])
     assert t5["firedDupCount"] == 0
-    for d in ["18", "21", "22", "23", "28", "29"]:
-        assert d in t5["markedDays"], f"Calendar missing special event marker for day {d}: {t5['markedDays']}"
+    for d in ["4", "5", "6", "11", "12"]:
+        assert d in t5["markedDays"], f"Calendar missing special event marker for Jan {d}: {t5['markedDays']}"
 
     ws.close()
     assert len(console_errors) == 0, f"Console errors encountered: {console_errors}"

@@ -105,14 +105,34 @@ class BibleService {
       }
     } catch (e) {
       this.scheduleRegistry = [
-        { key: '2026-12', name: 'December 2026', path: './data/schedules/2026-12.json', daysCount: 31, isDefault: true },
+        { key: '2027-01', name: 'January 2027', path: './data/schedules/2027-01.json', daysCount: 31, isDefault: true },
+        { key: '2026-12', name: 'December 2026', path: './data/schedules/2026-12.json', daysCount: 31, isDefault: false },
         { key: '2026-11', name: 'November 2026', path: './data/schedules/2026-11.json', daysCount: 30, isDefault: false }
       ];
     }
 
-    const defaultEntry = this.scheduleRegistry.find(m => m.isDefault);
-    const fallbackDefault = defaultEntry ? defaultEntry.key : '2026-12';
-    const savedMonth = window.devotionStore.getSetting('active_month_key', fallbackDefault);
+    const now = new Date();
+    const realMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const hasRealMonth = this.scheduleRegistry.some(m => m.key === realMonthKey);
+    const defaultEntry = this.scheduleRegistry.find(m => m.isDefault) || this.scheduleRegistry[0];
+    const fallbackDefault = hasRealMonth ? realMonthKey : (defaultEntry ? defaultEntry.key : '2027-01');
+
+    const lastRealMonth = window.devotionStore.getSetting('last_opened_real_month', null);
+    let savedMonth = window.devotionStore.getSetting('active_month_key', null);
+
+    if (hasRealMonth && lastRealMonth !== realMonthKey) {
+      // Automatically roll over into the new calendar month when it arrives (e.g. Dec 2026 -> Jan 2027)
+      savedMonth = realMonthKey;
+      window.devotionStore.setSetting('active_month_key', realMonthKey);
+      window.devotionStore.setSetting('last_opened_real_month', realMonthKey);
+    } else if (!savedMonth || !this.scheduleRegistry.some(m => m.key === savedMonth)) {
+      savedMonth = fallbackDefault;
+      window.devotionStore.setSetting('active_month_key', savedMonth);
+      if (hasRealMonth) {
+        window.devotionStore.setSetting('last_opened_real_month', realMonthKey);
+      }
+    }
+
     this.activeMonthKey = savedMonth;
 
     // 3. Load active month schedule (also triggers per-month preloaded verse bundle)

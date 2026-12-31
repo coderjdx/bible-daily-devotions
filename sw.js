@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-devotions-v43';
+const CACHE_NAME = 'daily-devotions-v44';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -12,8 +12,10 @@ const ASSETS_TO_CACHE = [
   './data/schedules/registry.json',
   './data/schedules/2026-11.json',
   './data/schedules/2026-12.json',
+  './data/schedules/2027-01.json',
   './data/verses/2026-11.json',
   './data/verses/2026-12.json',
+  './data/verses/2027-01.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',

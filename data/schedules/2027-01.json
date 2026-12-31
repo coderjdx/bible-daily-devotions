@@ -1,0 +1,1214 @@
+{
+  "title": "Daily Devotions Guide - January 2027",
+  "readingPlan": "The Bible Dept. with Dr. Manny Arango",
+  "monthKey": "2027-01",
+  "monthName": "January 2027",
+  "year": 2027,
+  "month": 1,
+  "daysCount": 31,
+  "totalMonthlyWordEngagement": "6h 29m 38s",
+  "monthlyAverageWordEngagement": "12m 34s",
+  "days": [
+    {
+      "day": 1,
+      "scriptures": "Luke 1–3",
+      "count": 3,
+      "time": "18m 23s",
+      "dayOfYear": 1,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 2",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 3",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-01"
+    },
+    {
+      "day": 2,
+      "scriptures": "Luke 4–6",
+      "count": 3,
+      "time": "16m 15s",
+      "dayOfYear": 2,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 4",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 5",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 6",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-02"
+    },
+    {
+      "day": 3,
+      "scriptures": "Luke 7–9",
+      "count": 3,
+      "time": "20m 59s",
+      "dayOfYear": 3,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 7",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 8",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 9,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 9",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-03"
+    },
+    {
+      "day": 4,
+      "scriptures": "Luke 10–13",
+      "count": 4,
+      "time": "23m 42s",
+      "dayOfYear": 4,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 10",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 11,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 11",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 12",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 13,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 13",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-04"
+    },
+    {
+      "day": 5,
+      "scriptures": "Luke 14–16",
+      "count": 3,
+      "time": "12m 12s",
+      "dayOfYear": 5,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 14,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 14",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 15,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 15",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 16,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 16",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-05"
+    },
+    {
+      "day": 6,
+      "scriptures": "Luke 17–19",
+      "count": 3,
+      "time": "13m 51s",
+      "dayOfYear": 6,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 17,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 17",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 18,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 18",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 19,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 19",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-06"
+    },
+    {
+      "day": 7,
+      "scriptures": "Luke 20–22",
+      "count": 3,
+      "time": "16m 32s",
+      "dayOfYear": 7,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 20,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 20",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 21,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 21",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 22,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 22",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-07"
+    },
+    {
+      "day": 8,
+      "scriptures": "Luke 23–24",
+      "count": 2,
+      "time": "11m 4s",
+      "dayOfYear": 8,
+      "passages": [
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 23,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 23",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "LUK",
+          "bookName": "Luke",
+          "chapter": 24,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Luke 24",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-08"
+    },
+    {
+      "day": 9,
+      "scriptures": "Acts 1–3",
+      "count": 3,
+      "time": "11m 50s",
+      "dayOfYear": 9,
+      "passages": [
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 2",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 3",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-09"
+    },
+    {
+      "day": 10,
+      "scriptures": "Acts 4–7",
+      "count": 4,
+      "time": "19m 12s",
+      "dayOfYear": 10,
+      "passages": [
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 4",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 5",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 6",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 7",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-10"
+    },
+    {
+      "day": 11,
+      "scriptures": "Acts 8–10",
+      "count": 3,
+      "time": "15m 17s",
+      "dayOfYear": 11,
+      "passages": [
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 8",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 9,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 9",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 10",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-11"
+    },
+    {
+      "day": 12,
+      "scriptures": "Acts 11–14",
+      "count": 4,
+      "time": "16m 31s",
+      "dayOfYear": 12,
+      "passages": [
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 11,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 11",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 12",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 13,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 13",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 14,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 14",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-12"
+    },
+    {
+      "day": 13,
+      "scriptures": "Acts 15–18",
+      "count": 4,
+      "time": "17m 56s",
+      "dayOfYear": 13,
+      "passages": [
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 15,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 15",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 16,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 16",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 17,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 17",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 18,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 18",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-13"
+    },
+    {
+      "day": 14,
+      "scriptures": "Acts 19–23",
+      "count": 5,
+      "time": "23m 26s",
+      "dayOfYear": 14,
+      "passages": [
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 19,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 19",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 20,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 20",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 21,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 21",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 22,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 22",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 23,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 23",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-14"
+    },
+    {
+      "day": 15,
+      "scriptures": "Acts 24–28",
+      "count": 5,
+      "time": "20m 45s",
+      "dayOfYear": 15,
+      "passages": [
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 24,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 24",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 25,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 25",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 26,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 26",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 27,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 27",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ACT",
+          "bookName": "Acts",
+          "chapter": 28,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Acts 28",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-15"
+    },
+    {
+      "day": 16,
+      "scriptures": "Galatians 1–3",
+      "count": 3,
+      "time": "9m 6s",
+      "dayOfYear": 16,
+      "passages": [
+        {
+          "bookId": "GAL",
+          "bookName": "Galatians",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Galatians 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "GAL",
+          "bookName": "Galatians",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Galatians 2",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "GAL",
+          "bookName": "Galatians",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Galatians 3",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-16"
+    },
+    {
+      "day": 17,
+      "scriptures": "Galatians 4–6",
+      "count": 3,
+      "time": "8m 6s",
+      "dayOfYear": 17,
+      "passages": [
+        {
+          "bookId": "GAL",
+          "bookName": "Galatians",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Galatians 4",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "GAL",
+          "bookName": "Galatians",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Galatians 5",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "GAL",
+          "bookName": "Galatians",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Galatians 6",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-17"
+    },
+    {
+      "day": 18,
+      "scriptures": "1 Thessalonians 1–3",
+      "count": 3,
+      "time": "5m 44s",
+      "dayOfYear": 18,
+      "passages": [
+        {
+          "bookId": "1TH",
+          "bookName": "1 Thessalonians",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Thessalonians 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1TH",
+          "bookName": "1 Thessalonians",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Thessalonians 2",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1TH",
+          "bookName": "1 Thessalonians",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Thessalonians 3",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-18"
+    },
+    {
+      "day": 19,
+      "scriptures": "1 Thessalonians 4–5",
+      "count": 2,
+      "time": "4m 37s",
+      "dayOfYear": 19,
+      "passages": [
+        {
+          "bookId": "1TH",
+          "bookName": "1 Thessalonians",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Thessalonians 4",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1TH",
+          "bookName": "1 Thessalonians",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Thessalonians 5",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-19"
+    },
+    {
+      "day": 20,
+      "scriptures": "2 Thessalonians 1–3",
+      "count": 3,
+      "time": "5m 49s",
+      "dayOfYear": 20,
+      "passages": [
+        {
+          "bookId": "2TH",
+          "bookName": "2 Thessalonians",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Thessalonians 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2TH",
+          "bookName": "2 Thessalonians",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Thessalonians 2",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2TH",
+          "bookName": "2 Thessalonians",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Thessalonians 3",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-20"
+    },
+    {
+      "day": 21,
+      "scriptures": "1 Corinthians 1–4",
+      "count": 4,
+      "time": "10m 39s",
+      "dayOfYear": 21,
+      "passages": [
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 2",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 3",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 4",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-21"
+    },
+    {
+      "day": 22,
+      "scriptures": "1 Corinthians 5–7",
+      "count": 3,
+      "time": "9m 40s",
+      "dayOfYear": 22,
+      "passages": [
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 5",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 6",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 7",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-22"
+    },
+    {
+      "day": 23,
+      "scriptures": "1 Corinthians 8–10",
+      "count": 3,
+      "time": "8m 51s",
+      "dayOfYear": 23,
+      "passages": [
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 8",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 9,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 9",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 10",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-23"
+    },
+    {
+      "day": 24,
+      "scriptures": "1 Corinthians 11–14",
+      "count": 4,
+      "time": "13m 20s",
+      "dayOfYear": 24,
+      "passages": [
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 11,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 11",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 12",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 13,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 13",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 14,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 14",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-24"
+    },
+    {
+      "day": 25,
+      "scriptures": "1 Corinthians 15–16",
+      "count": 2,
+      "time": "8m 58s",
+      "dayOfYear": 25,
+      "passages": [
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 15,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 15",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "1CO",
+          "bookName": "1 Corinthians",
+          "chapter": 16,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "1 Corinthians 16",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-25"
+    },
+    {
+      "day": 26,
+      "scriptures": "2 Corinthians 1–3",
+      "count": 3,
+      "time": "7m 30s",
+      "dayOfYear": 26,
+      "passages": [
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 2",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 3",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-26"
+    },
+    {
+      "day": 27,
+      "scriptures": "2 Corinthians 4–7",
+      "count": 4,
+      "time": "9m 20s",
+      "dayOfYear": 27,
+      "passages": [
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 4",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 5,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 5",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 6,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 6",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 7,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 7",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-27"
+    },
+    {
+      "day": 28,
+      "scriptures": "2 Corinthians 8–9",
+      "count": 2,
+      "time": "5m 9s",
+      "dayOfYear": 28,
+      "passages": [
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 8,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 8",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 9,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 9",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-28"
+    },
+    {
+      "day": 29,
+      "scriptures": "2 Corinthians 10–13",
+      "count": 4,
+      "time": "11m 28s",
+      "dayOfYear": 29,
+      "passages": [
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 10,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 10",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 11,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 11",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 12,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 12",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "2CO",
+          "bookName": "2 Corinthians",
+          "chapter": 13,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "2 Corinthians 13",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-29"
+    },
+    {
+      "day": 30,
+      "scriptures": "Romans 1–2",
+      "count": 2,
+      "time": "7m 15s",
+      "dayOfYear": 30,
+      "passages": [
+        {
+          "bookId": "ROM",
+          "bookName": "Romans",
+          "chapter": 1,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Romans 1",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ROM",
+          "bookName": "Romans",
+          "chapter": 2,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Romans 2",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-30"
+    },
+    {
+      "day": 31,
+      "scriptures": "Romans 3–4",
+      "count": 2,
+      "time": "6m 11s",
+      "dayOfYear": 31,
+      "passages": [
+        {
+          "bookId": "ROM",
+          "bookName": "Romans",
+          "chapter": 3,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Romans 3",
+          "section": "New Testament"
+        },
+        {
+          "bookId": "ROM",
+          "bookName": "Romans",
+          "chapter": 4,
+          "fromVerse": null,
+          "toVerse": null,
+          "label": "Romans 4",
+          "section": "New Testament"
+        }
+      ],
+      "date": "2027-01-31"
+    }
+  ]
+}

@@ -289,10 +289,10 @@ def run_tests():
     """)
     print("T6:", t6)
     capture_screenshot(ws, "screenshot_settings_clean.png")
-    assert t6["calOpts"] == ["2026-12", "2026-11"], f"Unexpected calOpts: {t6['calOpts']}"
-    assert t6["setOpts"] == ["2026-12", "2026-11"], f"Unexpected setOpts: {t6['setOpts']}"
-    assert t6["sumOpts"] == ["2026-12", "2026-11"], f"Unexpected sumOpts: {t6['sumOpts']}"
-    assert t6["jourOpts"] == ["all", "2026-12", "2026-11"], f"Unexpected jourOpts: {t6['jourOpts']}"
+    assert t6["calOpts"] == ["2027-01", "2026-12", "2026-11"], f"Unexpected calOpts: {t6['calOpts']}"
+    assert t6["setOpts"] == ["2027-01", "2026-12", "2026-11"], f"Unexpected setOpts: {t6['setOpts']}"
+    assert t6["sumOpts"] == ["2027-01", "2026-12", "2026-11"], f"Unexpected sumOpts: {t6['sumOpts']}"
+    assert t6["jourOpts"] == ["all", "2027-01", "2026-12", "2026-11"], f"Unexpected jourOpts: {t6['jourOpts']}"
     assert "/106" in t6["offlineBadgeDec"] or "Ready (" in t6["offlineBadgeDec"], f"Unexpected Dec badge: {t6['offlineBadgeDec']}"
 
     # =========================================================================
@@ -302,9 +302,11 @@ def run_tests():
     t7 = evaluate(ws, """
     (async () => {
         await window.devotionStore.resetDevotionProgress('all');
-        // Seed consecutive on-time completions: Nov 29, Nov 30, and Dec 1..17 (19 days total)
+        // Seed consecutive on-time completions spanning Nov 29, Nov 30, and Dec 1..today
+        const now = new Date();
+        const todayDay = (now.getFullYear() === 2026 && now.getMonth() === 11) ? now.getDate() : 31;
         const dates = ['2026-11-29', '2026-11-30'];
-        for (let d = 1; d <= 17; d++) {
+        for (let d = 1; d <= todayDay; d++) {
             dates.push(`2026-12-${String(d).padStart(2, '0')}`);
         }
         for (const ds of dates) {
@@ -316,16 +318,17 @@ def run_tests():
             });
         }
         window.switchView('home');
-        await window.switchActiveMonth('2026-12', 17);
+        await window.switchActiveMonth('2026-12', todayDay);
         await new Promise(r => setTimeout(r, 400));
         return {
+            expectedStreak: dates.length,
             streakText: document.getElementById('stat-streak-count').textContent,
             completedText: document.getElementById('stat-completed-count').textContent
         };
     })()
     """)
     print("T7:", t7)
-    assert t7["streakText"] == "19", f"Expected cross-month streak of 19, got {t7['streakText']}"
+    assert t7["streakText"] == str(t7["expectedStreak"]), f"Expected cross-month streak of {t7['expectedStreak']}, got {t7['streakText']}"
 
     # =========================================================================
     # TEST 8: Bug 5 & Improvement 3 - Cross-Month Journal + Search + Per-Month Verses
