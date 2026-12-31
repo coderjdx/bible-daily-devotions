@@ -10,6 +10,7 @@ import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -37,6 +38,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
+
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -398,10 +401,12 @@ public class MainActivity extends AppCompatActivity {
             try {
                 AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                 if (am == null) return;
+                String safeTitle = title != null ? title : "Church Special Event Reminder";
+                String safeBody = body != null ? body : "Upcoming Church Special Event";
                 int reqCode = key.hashCode() & 0x7fffffff;
                 Intent intent = new Intent(MainActivity.this, EventReminderReceiver.class);
-                intent.putExtra("title", title != null ? title : "Church Special Event Reminder");
-                intent.putExtra("body", body != null ? body : "Upcoming Church Special Event");
+                intent.putExtra("title", safeTitle);
+                intent.putExtra("body", safeBody);
                 intent.putExtra("notifId", reqCode);
                 PendingIntent pi = PendingIntent.getBroadcast(
                         MainActivity.this,
@@ -410,6 +415,15 @@ public class MainActivity extends AppCompatActivity {
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                 );
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+
+                SharedPreferences prefs = getSharedPreferences(ReminderBootReceiver.PREFS_NAME, Context.MODE_PRIVATE);
+                JSONObject map = new JSONObject(prefs.getString(ReminderBootReceiver.KEY_SCHEDULED_JSON, "{}"));
+                JSONObject entry = new JSONObject();
+                entry.put("triggerAt", triggerAtMillis);
+                entry.put("title", safeTitle);
+                entry.put("body", safeBody);
+                map.put(key, entry);
+                prefs.edit().putString(ReminderBootReceiver.KEY_SCHEDULED_JSON, map.toString()).apply();
             } catch (Exception ignored) {}
         }
 
@@ -429,6 +443,13 @@ public class MainActivity extends AppCompatActivity {
                 );
                 am.cancel(pi);
                 pi.cancel();
+
+                SharedPreferences prefs = getSharedPreferences(ReminderBootReceiver.PREFS_NAME, Context.MODE_PRIVATE);
+                JSONObject map = new JSONObject(prefs.getString(ReminderBootReceiver.KEY_SCHEDULED_JSON, "{}"));
+                if (map.has(key)) {
+                    map.remove(key);
+                    prefs.edit().putString(ReminderBootReceiver.KEY_SCHEDULED_JSON, map.toString()).apply();
+                }
             } catch (Exception ignored) {}
         }
 

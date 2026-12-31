@@ -6477,6 +6477,139 @@ input:checked + .slider:before {
   border-color: rgba(217, 119, 6, 0.38);
 }
 
+/* ==========================================================================
+   PERSISTENT EVENT REMINDER BANNER & SUMMARY POLISH
+   ========================================================================== */
+.event-reminder-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 480px);
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.96), rgba(49, 46, 129, 0.96));
+  border: 1px solid rgba(196, 181, 253, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  animation: fadeIn 0.25s ease-out;
+}
+
+.event-reminder-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.event-reminder-banner-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.event-reminder-banner-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.event-reminder-banner-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-reminder-banner-body {
+  font-size: 0.75rem;
+  color: #ddd6fe;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-reminder-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-event-banner-open {
+  background: var(--accent-gold);
+  color: #0b0f19;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-event-banner-dismiss {
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  border: none;
+  border-radius: var(--radius-full);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.summary-banner-plan-subtitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-gold-light);
+  margin: 4px 0 8px 0;
+  letter-spacing: 0.02em;
+}
+
+.summary-special-events-note {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+[data-theme="light"] .event-reminder-banner {
+  background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+  border-color: rgba(124, 58, 237, 0.45);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="light"] .event-reminder-banner-title {
+  color: #1e1b4b;
+}
+
+[data-theme="light"] .event-reminder-banner-body {
+  color: #5b21b6;
+}
+
+[data-theme="light"] .btn-event-banner-dismiss {
+  background: rgba(15, 23, 42, 0.08);
+  color: #334155;
+}
+
+[data-theme="light"] .summary-banner-plan-subtitle {
+  color: #b45309;
+}
+
+[data-theme="light"] .summary-special-events-note {
+  color: #6d28d9;
+}
+
 
 
 

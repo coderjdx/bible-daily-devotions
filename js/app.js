@@ -6,10 +6,21 @@
 (function () {
   'use strict';
 
+  const APP_VERSION = '2.8.0';
+
+  function getDefaultMonthKey() {
+    if (window.bibleService && window.bibleService.activeMonthKey) {
+      return window.bibleService.activeMonthKey;
+    }
+    const reg = (window.bibleService && window.bibleService.getAvailableMonths && window.bibleService.getAvailableMonths()) || [];
+    if (reg.length > 0 && reg[0].key) return reg[0].key;
+    return '2027-01';
+  }
+
   // --- App State ---
   const state = {
     activeView: 'home',
-    todayDateStr: '2026-12-01', // Local time anchor
+    todayDateStr: '', // Set dynamically in initDate()
     simulatedTodayDay: 1,        // Active reading plan day
     currentDay: 1,               // Day currently selected in devotion view
     activePassageIndex: 'all',
@@ -64,6 +75,9 @@
   // --- Init on DOM Ready ---
   document.addEventListener('DOMContentLoaded', async () => {
     cacheDomElements();
+    if (el.appVersionBadge) el.appVersionBadge.textContent = `v${APP_VERSION}`;
+    if (el.appUpdateStatusText) el.appUpdateStatusText.textContent = `Version ${APP_VERSION} • Auto-checks on open`;
+    if (el.footerAppVersion) el.footerAppVersion.textContent = `v${APP_VERSION}`;
     initTheme();
     initDate();
     initServiceWorker();
@@ -512,6 +526,7 @@
     el.confirmModalTitle = document.getElementById('confirm-modal-title');
     el.confirmModalDesc = document.getElementById('confirm-modal-desc');
     el.btnConfirmProceed = document.getElementById('btn-confirm-proceed');
+    el.btnConfirmSecondary = document.getElementById('btn-confirm-secondary');
     el.btnConfirmCancel = document.getElementById('btn-confirm-cancel');
 
     // Toast & Canvas
@@ -522,7 +537,20 @@
     // App Version & Force Update
     el.btnForceUpdate = document.getElementById('btn-force-update');
     el.appUpdateStatusText = document.getElementById('app-update-status-text');
+    el.appVersionBadge = document.getElementById('app-version-badge');
+    el.footerAppVersion = document.getElementById('footer-app-version');
     el.updateBanner = document.getElementById('update-banner');
+
+    // Event Reminder Banner
+    el.eventReminderBanner = document.getElementById('event-reminder-banner');
+    el.eventReminderBannerTitle = document.getElementById('event-reminder-banner-title');
+    el.eventReminderBannerBody = document.getElementById('event-reminder-banner-body');
+    el.btnEventBannerOpen = document.getElementById('btn-event-banner-open');
+    el.btnEventBannerDismiss = document.getElementById('btn-event-banner-dismiss');
+
+    // Summary Extra Labels
+    el.summaryBannerPlanSubtitle = document.getElementById('summary-banner-plan-subtitle');
+    el.summarySpecialEventsNote = document.getElementById('summary-special-events-note');
     el.btnBannerUpdate = document.getElementById('btn-banner-update');
     el.btnBannerDismiss = document.getElementById('btn-banner-dismiss');
   }
@@ -579,7 +607,7 @@
     fillSelect(el.summaryMonthSelect, false);
     fillSelect(el.journalMonthSelect, true);
 
-    const activeKey = state.activeMonthKey || '2026-12';
+    const activeKey = state.activeMonthKey || getDefaultMonthKey();
     if (el.calendarMonthSelect) el.calendarMonthSelect.value = activeKey;
     if (el.settingActiveMonth) el.settingActiveMonth.value = activeKey;
     if (el.summaryMonthSelect) el.summaryMonthSelect.value = state.activeSummaryMonth || activeKey;
@@ -1150,7 +1178,7 @@
 
   function checkIsSunday(dateVal) {
     if (typeof dateVal === 'number') {
-      const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+      const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
       const parts = mKey.split('-');
       const y = parseInt(parts[0], 10) || 2026;
       const m = parseInt(parts[1], 10) || 12;
@@ -1165,19 +1193,25 @@
     return new Date().getDay() === 0;
   }
 
+  let homeSundayTargetDateStr = null;
+
   async function updateHomeSundayCard() {
     if (!el.homeSundayCard) return;
-    const todayNum = state.simulatedTodayDay;
-    const todayStr = getDayDateStr(todayNum);
-    const isSunday = checkIsSunday(todayNum) || (new Date().getDay() === 0);
+    const isSimulatedSunday = state.simulatedTodayDay > 0 && checkIsSunday(state.simulatedTodayDay);
+    const isRealSunday = new Date().getDay() === 0;
 
-    if (!isSunday) {
+    if (!isSimulatedSunday && !isRealSunday) {
+      homeSundayTargetDateStr = null;
       el.homeSundayCard.style.display = 'none';
       return;
     }
 
+    homeSundayTargetDateStr = isSimulatedSunday
+      ? getDayDateStr(state.simulatedTodayDay)
+      : getRealTodayDateStr();
+
     el.homeSundayCard.style.display = 'block';
-    const rec = await window.devotionStore.getSundayService(todayStr);
+    const rec = await window.devotionStore.getSundayService(homeSundayTargetDateStr);
 
     if (rec && rec.attended) {
       if (el.homeSundayAttendancePill) el.homeSundayAttendancePill.style.display = 'inline-flex';
@@ -1625,9 +1659,11 @@
     if (state.activeView === 'journal') renderJournal();
   }
 
-  function closeSundayModal() {
+  function closeSundayModal(skipSave = false) {
     clearTimeout(sundaySaveTimeout);
-    executeSundaySave();
+    if (!skipSave) {
+      executeSundaySave();
+    }
     if (el.modalSundayService) {
       el.modalSundayService.classList.remove('active');
     }
@@ -2044,7 +2080,7 @@
     // Home Sunday Church Service Action Button
     if (el.btnHomeSundayAction) {
       el.btnHomeSundayAction.addEventListener('click', () => {
-        openSundayModal(getDayDateStr(state.simulatedTodayDay));
+        openSundayModal(homeSundayTargetDateStr || getRealTodayDateStr());
       });
     }
 
@@ -2188,7 +2224,7 @@
           el.highlightsColorBar.querySelectorAll('.journal-tag-pill').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           state.activeHighlightFilter = btn.dataset.highlightFilter || 'all';
-          renderJournalHighlights(state.selectedJournalMonth || (window.bibleService && window.bibleService.activeMonthKey) || '2026-12');
+          renderJournalHighlights(state.selectedJournalMonth || (window.bibleService && window.bibleService.activeMonthKey) || getDefaultMonthKey());
         });
       });
     }
@@ -2306,12 +2342,12 @@
     // Monthly Summary Infographic Controls (Phase 3)
     if (el.btnOpenMonthlySummary) {
       el.btnOpenMonthlySummary.addEventListener('click', () => {
-        openMonthlySummary(state.activeSummaryMonth || (window.bibleService && window.bibleService.activeMonthKey) || '2026-12');
+        openMonthlySummary(state.activeSummaryMonth || (window.bibleService && window.bibleService.activeMonthKey) || getDefaultMonthKey());
       });
     }
     if (el.cardNavMonthlySummary) {
       el.cardNavMonthlySummary.addEventListener('click', () => {
-        openMonthlySummary(state.activeSummaryMonth || (window.bibleService && window.bibleService.activeMonthKey) || '2026-12');
+        openMonthlySummary(state.activeSummaryMonth || (window.bibleService && window.bibleService.activeMonthKey) || getDefaultMonthKey());
       });
     }
     if (el.btnCloseMonthlySummary) {
@@ -2647,34 +2683,70 @@
     }
 
     if (el.btnDeleteSundayModal) {
-      el.btnDeleteSundayModal.addEventListener('click', () => {
+      el.btnDeleteSundayModal.addEventListener('click', async () => {
         const isSpecial = (activeServiceMode === 'special');
+        let seriesId = '';
+        let seriesCount = 0;
+        let seriesName = '';
+        if (isSpecial && activeSundayDateStr) {
+          const currentRec = await window.devotionStore.getSpecialEvent(activeSundayDateStr);
+          if (currentRec && currentRec.seriesId) {
+            seriesId = currentRec.seriesId;
+            seriesName = currentRec.seriesName || currentRec.eventName || 'Event Series';
+            const allEvents = await window.devotionStore.getAllSpecialEvents();
+            seriesCount = (allEvents || []).filter(ev => ev && ev.seriesId === seriesId).length;
+          }
+        }
+
+        const deleteSingle = async () => {
+          if (!activeSundayDateStr) return;
+          if (isSpecial) {
+            await window.devotionStore.deleteSpecialEvent(activeSundayDateStr);
+          } else {
+            await window.devotionStore.deleteSundayService(activeSundayDateStr);
+          }
+          closeConfirmModal();
+          closeSundayModal(true);
+          await updateHomeSpecialEventsCard();
+          if (window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
+            window.alarmService.syncAndroidEventReminders();
+          }
+          if (state.activeView === 'calendar') renderCalendar();
+          if (state.activeView === 'journal') renderJournal();
+          showToast(isSpecial ? 'Church special event deleted 🗑️' : 'Sunday service entry deleted 🗑️');
+        };
+
+        const secondaryAction = (seriesId && seriesCount > 1)
+          ? {
+              label: `Delete Entire Series (${seriesCount} Days)`,
+              isDanger: true,
+              onClick: async () => {
+                await window.devotionStore.deleteSpecialEventSeries(seriesId);
+                closeConfirmModal();
+                closeSundayModal(true);
+                await updateHomeSpecialEventsCard();
+                if (window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
+                  window.alarmService.syncAndroidEventReminders();
+                }
+                if (state.activeView === 'calendar') renderCalendar();
+                if (state.activeView === 'journal') renderJournal();
+                showToast(`Deleted entire series (${seriesCount} dates) 🗑️`);
+              }
+            }
+          : null;
+
         showConfirmModal(
           isSpecial ? 'Delete Church Special Event' : 'Delete Sunday Service Entry',
-          isSpecial
-            ? 'Are you sure you want to delete this Church Special Event and remove its calendar marker?'
-            : 'Are you sure you want to delete this Sunday service entry and attendance record?',
+          (seriesId && seriesCount > 1)
+            ? `"${seriesName}" is part of a ${seriesCount}-day event series. Delete only this day or the entire series?`
+            : (isSpecial
+                ? 'Are you sure you want to delete this Church Special Event and remove its calendar marker?'
+                : 'Are you sure you want to delete this Sunday service entry and attendance record?'),
           '🗑️',
-          async () => {
-            if (activeSundayDateStr) {
-              if (isSpecial) {
-                await window.devotionStore.deleteSpecialEvent(activeSundayDateStr);
-              } else {
-                await window.devotionStore.deleteSundayService(activeSundayDateStr);
-              }
-              closeConfirmModal();
-              closeSundayModal();
-              await updateHomeSpecialEventsCard();
-              if (window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
-                window.alarmService.syncAndroidEventReminders();
-              }
-              if (state.activeView === 'calendar') renderCalendar();
-              if (state.activeView === 'journal') renderJournal();
-              showToast(isSpecial ? 'Church special event deleted 🗑️' : 'Sunday service entry deleted 🗑️');
-            }
-          },
-          'Yes, Delete Entry',
-          true
+          deleteSingle,
+          (seriesId && seriesCount > 1) ? 'Delete This Day Only' : 'Yes, Delete Entry',
+          true,
+          secondaryAction
         );
       });
     }
@@ -2796,7 +2868,16 @@
               '📥',
               async () => {
                 await window.devotionStore.importData(parsed);
+                initTheme();
+                if (window.bibleService) {
+                  await window.bibleService.init();
+                }
+                populateMonthDropdowns();
+                if (window.alarmService && typeof window.alarmService.syncAndroidEventReminders === 'function') {
+                  window.alarmService.syncAndroidEventReminders();
+                }
                 await renderAll();
+                await renderSettings();
                 showToast('Data successfully restored from backup! ✓');
               }
             );
@@ -2832,7 +2913,7 @@
 
     if (el.btnScopeContinue) {
       el.btnScopeContinue.addEventListener('click', () => {
-        const currMonthKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+        const currMonthKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
         const isCurrentMonth = el.radioScopeMonth && el.radioScopeMonth.checked;
         const scopeMonth = isCurrentMonth ? currMonthKey : null;
         const sched = (window.bibleService && window.bibleService.schedule) || {};
@@ -2928,6 +3009,7 @@
       el.settingVersionDropdown.addEventListener('change', (e) => {
         window.bibleService.setTranslation(e.target.value);
         updateHeaderVersion();
+        updateOfflineStatusBadge();
         showToast(`Active version: ${e.target.value}`);
         if (state.activeView === 'devotion') {
           renderDevotion(state.currentDay);
@@ -2982,6 +3064,25 @@
             await fn();
           } catch (err) {
             console.error('Error executing confirmed action:', err);
+          }
+        }
+        closeConfirmModal();
+      });
+    }
+    if (el.btnConfirmSecondary) {
+      el.btnConfirmSecondary.addEventListener('click', async (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (confirmSecondaryCallback) {
+          const fn = confirmSecondaryCallback;
+          confirmSecondaryCallback = null;
+          confirmCallback = null;
+          try {
+            await fn();
+          } catch (err) {
+            console.error('Error executing secondary confirm action:', err);
           }
         }
         closeConfirmModal();
@@ -3207,7 +3308,33 @@
   }
 
   // --- Alarm Service Callbacks ---
+  let activeReminderBannerDate = null;
+
+  function showEventReminderBanner(info) {
+    if (!el.eventReminderBanner) return;
+    activeReminderBannerDate = info && info.event ? info.event.date : null;
+    if (el.eventReminderBannerTitle) el.eventReminderBannerTitle.textContent = (info && info.title) || 'Event Reminder';
+    if (el.eventReminderBannerBody) el.eventReminderBannerBody.textContent = (info && info.message) || 'Upcoming Church Special Event';
+    el.eventReminderBanner.style.display = 'flex';
+  }
+
+  function hideEventReminderBanner() {
+    activeReminderBannerDate = null;
+    if (el.eventReminderBanner) el.eventReminderBanner.style.display = 'none';
+  }
+
   function setupAlarmCallbacks() {
+    if (el.btnEventBannerDismiss) {
+      el.btnEventBannerDismiss.addEventListener('click', hideEventReminderBanner);
+    }
+    if (el.btnEventBannerOpen) {
+      el.btnEventBannerOpen.addEventListener('click', () => {
+        const targetDate = activeReminderBannerDate;
+        hideEventReminderBanner();
+        if (targetDate) openSpecialEventModal(targetDate);
+      });
+    }
+
     window.alarmService.onAlarmTriggeredCallback = (info) => {
       el.alarmModalTitle.textContent = info.title || 'Time for Your Devotion!';
       el.modalAlarmRing.classList.add('active');
@@ -3218,7 +3345,7 @@
     };
 
     window.alarmService.onEventReminderTriggeredCallback = (info) => {
-      showToast(`${info.title} — ${info.message}`);
+      showEventReminderBanner(info);
     };
   }
 
@@ -3348,7 +3475,7 @@
     let recoveredCount = 0;
 
     const sched = (window.bibleService && window.bibleService.schedule) || {};
-    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     const realMonthKey = getRealMonthKey();
     const isPastMonth = mKey < realMonthKey;
     const totalDays = sched.daysCount || (sched.days ? sched.days.length : 31);
@@ -3474,7 +3601,7 @@
 
     state.currentDay = dayNum;
     const dateStr = getDayDateStr(dayNum);
-    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     const parts = mKey.split('-');
     const y = parseInt(parts[0], 10) || 2026;
     const m = parseInt(parts[1], 10) || 12;
@@ -3634,6 +3761,39 @@
     });
   }
 
+  function extractPoemLines(rawText, poemArr) {
+    const str = String(rawText || '');
+    if (Array.isArray(poemArr) && poemArr.length > 0) {
+      const lines = [];
+      let maxEnd = 0;
+      poemArr.forEach(meta => {
+        if (meta && typeof meta.start === 'number' && typeof meta.end === 'number' && meta.end > meta.start) {
+          const seg = str.slice(meta.start, meta.end).trim();
+          if (seg) {
+            lines.push({ level: meta.level || 1, text: seg });
+          }
+          if (meta.end > maxEnd) maxEnd = meta.end;
+        }
+      });
+      if (maxEnd > 0 && maxEnd < str.length) {
+        const trailing = str.slice(maxEnd).trim();
+        if (trailing) {
+          const lastLevel = lines.length > 0 ? Math.max(2, lines[lines.length - 1].level) : 2;
+          lines.push({ level: lastLevel, text: trailing });
+        }
+      }
+      if (lines.length > 0) {
+        return lines;
+      }
+    }
+    return str
+      .replace(/([a-z,;:.!?])([A-Z])/g, '$1\n$2')
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .map(text => ({ level: 1, text }));
+  }
+
   async function renderPassagesContent(passageResults, dayNum = 3, renderId) {
     closeVerseActionBar();
 
@@ -3697,7 +3857,9 @@
           } else if (item.type === 'verse') {
             const verseId = `${bookId}_${res.passage.chapter}_${item.number}`;
             const verseRef = `${res.bookName} ${res.passage.chapter}:${item.number}`;
-            const verseText = item.text || '';
+            const hasPoem = Array.isArray(item.poem) && item.poem.length > 0;
+            const poemLines = hasPoem ? extractPoemLines(item.text || '', item.poem) : null;
+            const verseText = poemLines ? poemLines.map(l => l.text).join(' ') : (item.text || '');
             const existingHl = highlightsMap.get(verseId);
 
             const vDiv = document.createElement('div');
@@ -3718,16 +3880,14 @@
             }
 
             // Check if verse has poem lines
-            if (item.poem && item.poem.length > 0) {
-              const lines = (item.text || '').split('\n');
+            if (poemLines && poemLines.length > 0) {
               let html = `<span class="verse-num">${item.number}</span>`;
-              lines.forEach((line, lineIdx) => {
-                const poemMeta = item.poem[lineIdx] || { level: 1 };
-                html += `<div class="verse-poem-line level-${poemMeta.level || 1}">${line}</div>`;
+              poemLines.forEach((line) => {
+                html += `<div class="verse-poem-line level-${line.level || 1}">${escapeHtml(line.text)}</div>`;
               });
               vDiv.innerHTML = html;
             } else {
-              vDiv.innerHTML = `<span class="verse-num">${item.number}</span><span class="verse-text">${item.text || ''}</span>`;
+              vDiv.innerHTML = `<span class="verse-num">${item.number}</span><span class="verse-text">${escapeHtml(verseText)}</span>`;
             }
 
             vDiv.addEventListener('click', (e) => {
@@ -4328,7 +4488,7 @@
 
   // --- Mark as Complete (Requirement 3 & 12) ---
   async function handleMarkComplete() {
-    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     const realMonthKey = getRealMonthKey();
     const isPastMonth = mKey < realMonthKey;
     const isFutureMonth = mKey > realMonthKey;
@@ -4398,7 +4558,7 @@
     el.calDaysGrid.innerHTML = '';
 
     const sched = (window.bibleService && window.bibleService.schedule) || {};
-    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     const parts = mKey.split('-');
     const year = parseInt(parts[0], 10) || 2026;
     const month = parseInt(parts[1], 10) || 12;
@@ -4629,10 +4789,7 @@
         allNotes.forEach(n => dateSet.add(n.date));
         allImages.forEach(img => dateSet.add(img.date));
       } else {
-        const [yStr, mStr] = monthStr.split('-');
-        const y = parseInt(yStr, 10);
-        const m = parseInt(mStr, 10);
-        const daysInMonth = (m === 2) ? 28 : (([4, 6, 9, 11].includes(m)) ? 30 : 31);
+        const daysInMonth = getDaysInMonthKey(monthStr);
         for (let d = 1; d <= daysInMonth; d++) {
           dateSet.add(`${monthStr}-${String(d).padStart(2, '0')}`);
         }
@@ -5208,8 +5365,12 @@
     }
 
     displayList.forEach(hl => {
+      const safeColor = ['gold', 'green', 'blue', 'purple'].includes(hl.color) ? hl.color : 'gold';
+      const safeId = escapeHtml(String(hl.id || ''));
+      const safeRef = escapeHtml(String(hl.reference || ''));
+      const safeTrans = escapeHtml(String(hl.translation || 'BSB'));
       const card = document.createElement('div');
-      card.className = `journal-highlight-card border-color-${hl.color || 'gold'}`;
+      card.className = `journal-highlight-card border-color-${safeColor}`;
       card.dataset.id = hl.id;
 
       let dateLabel = '';
@@ -5226,26 +5387,26 @@
       card.innerHTML = `
         <div class="highlight-card-header">
           <div class="highlight-ref-group">
-            <span class="highlight-color-indicator ${hl.color || 'gold'}"></span>
-            <span class="highlight-reference">${hl.reference}</span>
-            <span class="highlight-trans-tag">${hl.translation || 'BSB'}</span>
+            <span class="highlight-color-indicator ${safeColor}"></span>
+            <span class="highlight-reference">${safeRef}</span>
+            <span class="highlight-trans-tag">${safeTrans}</span>
           </div>
-          ${dateLabel ? `<div class="highlight-date-badge">${dateLabel}</div>` : ''}
+          ${dateLabel ? `<div class="highlight-date-badge">${escapeHtml(dateLabel)}</div>` : ''}
         </div>
         <blockquote class="highlight-scripture-quote">
-          "${escapeHtml(hl.text)}"
+          "${escapeHtml(hl.text || '')}"
         </blockquote>
         <div class="highlight-card-actions">
-          <button class="btn-highlight-action btn-read-context" data-id="${hl.id}" data-day="${hl.dayNum || ''}" data-ref="${hl.reference}">
+          <button class="btn-highlight-action btn-read-context" data-id="${safeId}" data-day="${escapeHtml(String(hl.dayNum || ''))}" data-ref="${safeRef}">
             <span>📖</span> Read in Context
           </button>
-          <button class="btn-highlight-action btn-card-highlight" data-id="${hl.id}">
+          <button class="btn-highlight-action btn-card-highlight" data-id="${safeId}">
             <span>🎨</span> Card
           </button>
-          <button class="btn-highlight-action btn-copy-highlight" data-id="${hl.id}">
+          <button class="btn-highlight-action btn-copy-highlight" data-id="${safeId}">
             <span>📋</span> Copy
           </button>
-          <button class="btn-highlight-action btn-remove-highlight" data-id="${hl.id}">
+          <button class="btn-highlight-action btn-remove-highlight" data-id="${safeId}">
             <span>🗑️</span> Remove
           </button>
         </div>
@@ -5312,12 +5473,19 @@
 
       // Remove button
       const btnRemove = card.querySelector('.btn-remove-highlight');
-      btnRemove.addEventListener('click', async () => {
-        if (confirm(`Remove highlight for ${hl.reference}?`)) {
-          await window.devotionStore.deleteHighlight(hl.id);
-          showToast(`Highlight removed`);
-          await renderJournalHighlights(monthStr);
-        }
+      btnRemove.addEventListener('click', () => {
+        showConfirmModal(
+          'Remove Highlight?',
+          `Remove your highlight for ${hl.reference}?`,
+          '✨',
+          async () => {
+            await window.devotionStore.deleteHighlight(hl.id);
+            showToast('Highlight removed');
+            await renderJournalHighlights(monthStr);
+          },
+          'Yes, Remove',
+          true
+        );
       });
 
       el.journalHighlightsList.appendChild(card);
@@ -5502,7 +5670,8 @@
 
   // --- Confirmation Modal Helpers ---
   let confirmCallback = null;
-  function showConfirmModal(title, desc, icon, onProceed, proceedLabel = 'Yes, Proceed', isDanger = true) {
+  let confirmSecondaryCallback = null;
+  function showConfirmModal(title, desc, icon, onProceed, proceedLabel = 'Yes, Proceed', isDanger = true, secondaryAction = null) {
     if (!el.modalConfirm) return;
     el.confirmModalTitle.textContent = title;
     el.confirmModalDesc.textContent = desc;
@@ -5517,12 +5686,28 @@
         el.btnConfirmProceed.style.cssText = 'padding: 13px; font-size: 0.9rem; justify-content: center; font-weight: 700; width: 100%;';
       }
     }
+    if (el.btnConfirmSecondary) {
+      if (secondaryAction && typeof secondaryAction.onClick === 'function') {
+        el.btnConfirmSecondary.style.display = 'flex';
+        el.btnConfirmSecondary.textContent = secondaryAction.label || 'More Options';
+        el.btnConfirmSecondary.className = secondaryAction.isDanger === false ? 'btn-primary' : 'btn-danger-action';
+        el.btnConfirmSecondary.style.cssText = 'display: flex; padding: 12px; font-size: 0.88rem; justify-content: center; font-weight: 700; width: 100%; opacity: 0.92;';
+        confirmSecondaryCallback = secondaryAction.onClick;
+      } else {
+        el.btnConfirmSecondary.style.display = 'none';
+        confirmSecondaryCallback = null;
+      }
+    }
     confirmCallback = onProceed;
     el.modalConfirm.classList.add('active');
   }
 
   function closeConfirmModal() {
     confirmCallback = null;
+    confirmSecondaryCallback = null;
+    if (el.btnConfirmSecondary) {
+      el.btnConfirmSecondary.style.display = 'none';
+    }
     if (el.modalConfirm) {
       el.modalConfirm.classList.remove('active');
     }
@@ -5596,7 +5781,7 @@
       el.settingVersionDropdown.value = window.bibleService.activeTranslation;
     }
     if (el.settingActiveMonth) {
-      el.settingActiveMonth.value = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+      el.settingActiveMonth.value = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     }
     if (el.settingFontFamily) {
       el.settingFontFamily.value = state.fontFamily;
@@ -5636,40 +5821,42 @@
   }
 
   async function updateOfflineStatusBadge() {
-    const count = await window.devotionStore.countOfflineChapters();
-    const activeMonthKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
-    const totalChapters = (window.bibleService && window.bibleService.getMonthUniqueChapterCount(activeMonthKey)) || 106;
+    const activeMonthKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
+    const activeTransId = (window.bibleService && window.bibleService.activeTranslation) || 'BSB';
+    const sched = (window.bibleService && window.bibleService.getMonthSchedule(activeMonthKey)) || {};
+    const { cached, total } = await window.devotionStore.countOfflineChaptersForMonth(activeTransId, sched.days || []);
+    const totalChapters = total || (window.bibleService && window.bibleService.getMonthUniqueChapterCount(activeMonthKey)) || 99;
     const readyEl = document.getElementById('offline-badge-ready');
     const summaryEl = document.getElementById('offline-summary-text');
     const fillEl = document.getElementById('download-progress-bar');
     const pctEl = document.getElementById('download-progress-pct');
     const textEl = document.getElementById('download-progress-text');
 
-    if (count >= totalChapters) {
+    if (cached >= totalChapters && totalChapters > 0) {
       if (readyEl) {
-        readyEl.textContent = `✓ Ready (${count} Ch.)`;
+        readyEl.textContent = `✓ Ready (${cached}/${totalChapters} ${activeTransId})`;
         readyEl.style.background = 'rgba(16, 185, 129, 0.2)';
         readyEl.style.color = '#34d399';
       }
       if (summaryEl) {
-        summaryEl.textContent = `All ${count} chapters ready in offline storage`;
+        summaryEl.textContent = `All ${totalChapters} ${activeTransId} chapters ready offline`;
       }
       if (fillEl) fillEl.style.width = '100%';
       if (pctEl) pctEl.textContent = '100%';
-      if (textEl) textEl.textContent = 'Offline storage ready';
+      if (textEl) textEl.textContent = `Offline storage ready (${activeTransId})`;
     } else {
       if (readyEl) {
-        readyEl.textContent = `${count}/${totalChapters} Ch.`;
+        readyEl.textContent = `${cached}/${totalChapters} Ch. (${activeTransId})`;
         readyEl.style.background = 'rgba(245, 158, 11, 0.2)';
         readyEl.style.color = 'var(--accent-gold-light)';
       }
       if (summaryEl) {
-        summaryEl.textContent = `${count} chapters cached offline`;
+        summaryEl.textContent = `${cached} of ${totalChapters} ${activeTransId} chapters cached offline`;
       }
-      const pct = Math.round((count / totalChapters) * 100);
+      const pct = totalChapters > 0 ? Math.round((cached / totalChapters) * 100) : 0;
       if (fillEl) fillEl.style.width = `${pct}%`;
       if (pctEl) pctEl.textContent = `${pct}%`;
-      if (textEl) textEl.textContent = `${count} of ${totalChapters} chapters downloaded`;
+      if (textEl) textEl.textContent = `${cached} of ${totalChapters} ${activeTransId} chapters downloaded`;
     }
   }
 
@@ -5693,7 +5880,7 @@
       el.downloadProgressBar.style.width = '100%';
       el.downloadProgressPct.textContent = '100%';
       el.downloadProgressText.textContent = `Completed! ${res.completed} chapters stored for offline use.`;
-      const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+      const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
       const months = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
       const foundMonth = months.find(m => m.key === mKey);
       const monthTitle = (foundMonth && foundMonth.name) || mKey;
@@ -5726,6 +5913,7 @@
       opt.addEventListener('click', () => {
         window.bibleService.setTranslation(t.id);
         updateHeaderVersion();
+        updateOfflineStatusBadge();
         closeVersionModal();
         showToast(`Switched to ${t.name}`);
         if (state.activeView === 'devotion') {
@@ -6401,7 +6589,7 @@
 
   // --- Monthly "Spiritual Walk with God" Infographic Controller ---
   async function openMonthlySummary(monthStr = null) {
-    const resolvedMonth = monthStr || (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const resolvedMonth = monthStr || (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     state.activeSummaryMonth = resolvedMonth;
     if (el.summaryMonthSelect) el.summaryMonthSelect.value = resolvedMonth;
     if (el.modalMonthlySummary) el.modalMonthlySummary.style.display = 'flex';
@@ -6415,7 +6603,7 @@
   }
 
   async function renderMonthlySummary(monthStr = null) {
-    monthStr = monthStr || (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    monthStr = monthStr || (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     const allCompletions = await window.devotionStore.getAllCompletions();
     const allNotes = await window.devotionStore.getAllNotes();
     const allServices = await window.devotionStore.getAllSundayServices();
@@ -6424,13 +6612,24 @@
     const allImages = await window.devotionStore.getAllImages();
 
     const [yStr, mStr] = monthStr.split('-');
-    const y = parseInt(yStr, 10) || 2026;
-    const m = parseInt(mStr, 10) || 11;
-    const daysInMonth = (m === 2) ? 28 : (([4, 6, 9, 11].includes(m)) ? 30 : 31);
+    const y = parseInt(yStr, 10) || 2027;
+    const m = parseInt(mStr, 10) || 1;
+    const daysInMonth = getDaysInMonthKey(monthStr);
 
     const monthDate = new Date(y, m - 1, 1);
     const monthName = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     if (el.summaryBannerMonthTitle) el.summaryBannerMonthTitle.textContent = monthName;
+    if (el.summaryBannerPlanSubtitle) {
+      if (window.bibleService && typeof window.bibleService.ensureAllSchedulesLoaded === 'function') {
+        await window.bibleService.ensureAllSchedulesLoaded();
+      }
+      const monthSched = window.bibleService && window.bibleService.schedulesByMonth
+        ? window.bibleService.schedulesByMonth.get(monthStr)
+        : null;
+      const planName = (monthSched && monthSched.readingPlan) || '';
+      el.summaryBannerPlanSubtitle.textContent = planName;
+      el.summaryBannerPlanSubtitle.style.display = planName ? 'block' : 'none';
+    }
 
     // Filter completions
     const monthCompletions = allCompletions.filter(c => c.date && c.date.startsWith(monthStr) && c.completed);
@@ -6483,6 +6682,15 @@
     monthSpecialEvents.forEach(ev => {
       if (Array.isArray(ev.images)) totalPhotosInSummary += ev.images.length;
     });
+    if (el.summarySpecialEventsNote) {
+      const attendedSpecialCount = monthSpecialEvents.filter(ev => ev.attended).length;
+      if (attendedSpecialCount > 0) {
+        el.summarySpecialEventsNote.textContent = `🌟 +${attendedSpecialCount} Special Event${attendedSpecialCount === 1 ? '' : 's'} Attended`;
+        el.summarySpecialEventsNote.style.display = 'block';
+      } else {
+        el.summarySpecialEventsNote.style.display = 'none';
+      }
+    }
     if (el.summaryMetricPhotos) el.summaryMetricPhotos.textContent = String(totalPhotosInSummary);
 
     // Top Tags Frequency
@@ -6535,7 +6743,7 @@
   }
 
   function buildMonthlySummaryCanvas() {
-    const monthStr = state.activeSummaryMonth || '2026-12';
+    const monthStr = state.activeSummaryMonth || getDefaultMonthKey();
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1350;
@@ -6558,14 +6766,21 @@
     ctx.textAlign = 'center';
     ctx.fillText('✨ MY SPIRITUAL WALK WITH GOD', 540, 110);
 
-    const titleText = (el.summaryBannerMonthTitle ? el.summaryBannerMonthTitle.textContent : 'December 2026') + ' Summary';
+    const titleText = (el.summaryBannerMonthTitle ? el.summaryBannerMonthTitle.textContent : 'Monthly') + ' Summary';
     ctx.font = 'bold 50px "Charter", "Georgia", serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(titleText, 540, 175);
 
-    ctx.font = 'italic 26px "Plus Jakarta Sans", sans-serif';
+    const planSubtitle = el.summaryBannerPlanSubtitle ? (el.summaryBannerPlanSubtitle.textContent || '').trim() : '';
+    if (planSubtitle) {
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(planSubtitle, 540, 212);
+    }
+
+    ctx.font = 'italic 24px "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillText('"Your word is a lamp to my feet and a light to my path." — Psalm 119:105', 540, 225);
+    ctx.fillText('"Your word is a lamp to my feet and a light to my path." — Psalm 119:105', 540, planSubtitle ? 248 : 225);
 
     const metrics = [
       { icon: '📖', label: 'Days in Scripture', val: el.summaryMetricDays ? el.summaryMetricDays.textContent : '0 / 31' },
@@ -6577,7 +6792,7 @@
     ];
 
     const gridStartX = 90;
-    const gridStartY = 280;
+    const gridStartY = planSubtitle ? 285 : 280;
     const boxWidth = 430;
     const boxHeight = 160;
     const gapX = 40;
@@ -6608,6 +6823,16 @@
       ctx.fillStyle = '#94a3b8';
       ctx.fillText(m.label, bx + 80, by + 54);
     });
+
+    const specialEventsNote = el.summarySpecialEventsNote && !el.summarySpecialEventsNote.classList.contains('hidden')
+      ? (el.summarySpecialEventsNote.textContent || '').trim()
+      : '';
+    if (specialEventsNote) {
+      ctx.font = '600 23px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#fcd34d';
+      ctx.textAlign = 'center';
+      ctx.fillText(specialEventsNote, 540, 875);
+    }
 
     const blessY = 920;
     ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
@@ -6664,7 +6889,7 @@
 
   // --- Utility Helpers ---
   function getDayDateStr(dayNum) {
-    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || '2026-12';
+    const mKey = (window.bibleService && window.bibleService.activeMonthKey) || state.activeMonthKey || getDefaultMonthKey();
     return `${mKey}-${String(dayNum).padStart(2, '0')}`;
   }
 
@@ -6677,8 +6902,44 @@
       .replace(/'/g, '&#039;');
   }
 
-  // Android Hardware Back Navigation Handler
+  // Android Hardware Back Navigation Handler (uses proper closers so auto-save runs)
   window._handleAndroidBack = () => {
+    if (el.modalConfirm && el.modalConfirm.classList.contains('active')) {
+      closeConfirmModal();
+      return true;
+    }
+    if (el.modalScopeDelete && el.modalScopeDelete.classList.contains('active')) {
+      closeScopeModal();
+      return true;
+    }
+    if (el.modalFutureEvent && el.modalFutureEvent.classList.contains('active')) {
+      closeFutureEventModal();
+      return true;
+    }
+    if (el.modalSundayService && el.modalSundayService.classList.contains('active')) {
+      closeSundayModal();
+      return true;
+    }
+    if (el.modalLightbox && el.modalLightbox.classList.contains('active')) {
+      closeLightbox();
+      return true;
+    }
+    if (el.modalJournalEntry && el.modalJournalEntry.classList.contains('active')) {
+      closeJournalEntryModal();
+      return true;
+    }
+    if (el.modalDevotionJournal && el.modalDevotionJournal.classList.contains('active')) {
+      closeJournalSheet();
+      return true;
+    }
+    if (el.modalVersionPicker && el.modalVersionPicker.classList.contains('active')) {
+      closeVersionModal();
+      return true;
+    }
+    if (el.modalAlarmRing && el.modalAlarmRing.classList.contains('active')) {
+      closeAlarmModal();
+      return true;
+    }
     const activeBackdrops = document.querySelectorAll('.modal-backdrop.active');
     if (activeBackdrops.length > 0) {
       activeBackdrops.forEach(m => m.classList.remove('active'));
@@ -6732,6 +6993,9 @@
   window.setTheme = setTheme;
   window.showToast = showToast;
   window.getDayDateStr = getDayDateStr;
+  window.getDaysInMonthKey = getDaysInMonthKey;
+  window.updateOfflineStatusBadge = updateOfflineStatusBadge;
+  window.updateHomeSundayCard = updateHomeSundayCard;
   window.appState = state;
 
 })();

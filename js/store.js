@@ -536,6 +536,19 @@ class DevotionStore {
     return this._deleteEventRecord('special_events', 'special_event_', dateStr);
   }
 
+  async deleteSpecialEventSeries(seriesId) {
+    if (!seriesId) return 0;
+    const allEvents = await this.getAllSpecialEvents();
+    let deleted = 0;
+    for (const ev of allEvents || []) {
+      if (ev && ev.seriesId === seriesId && ev.date) {
+        await this.deleteSpecialEvent(ev.date);
+        deleted++;
+      }
+    }
+    return deleted;
+  }
+
   async getAllSpecialEvents() {
     return this._getAllEventRecords('special_events', 'special_event_', true, 'special');
   }
@@ -908,6 +921,49 @@ class DevotionStore {
       return 0;
     }
     return 0;
+  }
+
+  async countOfflineChaptersForMonth(transId, scheduleDays) {
+    const requiredKeys = new Set();
+    if (Array.isArray(scheduleDays)) {
+      scheduleDays.forEach(d => {
+        (d.passages || []).forEach(p => {
+          requiredKeys.add(`${transId}_${p.bookId}_${p.chapter}`);
+        });
+      });
+    }
+    const total = requiredKeys.size;
+    if (total === 0) return { cached: 0, total: 0 };
+
+    const cachedSet = new Set();
+    try {
+      const store = await this.getStore('offline_chapters');
+      if (store) {
+        await new Promise((res) => {
+          const req = store.getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach(x => {
+              if (x && x.id && requiredKeys.has(x.id)) {
+                cachedSet.add(x.id);
+              }
+            });
+            res(true);
+          };
+          req.onerror = () => res(false);
+        });
+      }
+    } catch (e) {}
+
+    // Include in-memory preloaded BSB chapters for instant accurate count
+    if (transId === 'BSB' && window.bibleService && window.bibleService.preloadedVerses) {
+      requiredKeys.forEach(k => {
+        if (window.bibleService.preloadedVerses[k]) {
+          cachedSet.add(k);
+        }
+      });
+    }
+
+    return { cached: cachedSet.size, total };
   }
 
   async clearOfflineChapters() {

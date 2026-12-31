@@ -43,6 +43,21 @@
     </div>
   </div>
 
+  <!-- Persistent Clickable Event Reminder Banner -->
+  <div id="event-reminder-banner" class="event-reminder-banner" style="display: none;" role="alert">
+    <div class="event-reminder-banner-left">
+      <span class="event-reminder-banner-icon">🌟</span>
+      <div class="event-reminder-banner-text">
+        <div class="event-reminder-banner-title" id="event-reminder-banner-title">Event Reminder</div>
+        <div class="event-reminder-banner-body" id="event-reminder-banner-body">Upcoming Church Special Event</div>
+      </div>
+    </div>
+    <div class="event-reminder-banner-actions">
+      <button type="button" class="btn-event-banner-open" id="btn-event-banner-open">View</button>
+      <button type="button" class="btn-event-banner-dismiss" id="btn-event-banner-dismiss" aria-label="Dismiss reminder">✕</button>
+    </div>
+  </div>
+
   <!-- Celebration confetti canvas -->
   <canvas id="confetti-canvas"></canvas>
 
@@ -422,7 +437,8 @@
                 <div class="cal-month-switcher">
                   <button class="cal-month-nav-btn" id="btn-cal-prev-month" title="Previous Month" aria-label="Previous Month">◀</button>
                   <select class="month-selector-select" id="calendar-month-select" aria-label="Select Reading Plan Month">
-                    <option value="2026-12" selected>December 2026</option>
+                    <option value="2027-01" selected>January 2027</option>
+                    <option value="2026-12">December 2026</option>
                     <option value="2026-11">November 2026</option>
                   </select>
                   <button class="cal-month-nav-btn" id="btn-cal-next-month" title="Next Month" aria-label="Next Month">▶</button>
@@ -502,8 +518,9 @@
         <!-- Month Selector & View Toggle (Requirement 14) -->
         <div class="journal-top-bar">
           <select class="month-selector-select" id="journal-month-select">
-            <option value="all">All Dates / All Time</option>
-            <option value="2026-12" selected>December 2026</option>
+            <option value="all">All Dates (Cross-Month)</option>
+            <option value="2027-01" selected>January 2027</option>
+            <option value="2026-12">December 2026</option>
             <option value="2026-11">November 2026</option>
           </select>
           <div class="journal-view-toggle" id="journal-category-toggle">
@@ -701,8 +718,9 @@
               <span class="setting-sublabel">Select active month schedule</span>
             </div>
             <select class="time-input" id="setting-active-month" style="font-size: 0.85rem;">
-              <option value="2026-12" selected>December 2026 (31 Days)</option>
-              <option value="2026-11">November 2026 (30 Days)</option>
+              <option value="2027-01" selected>January 2027</option>
+              <option value="2026-12">December 2026</option>
+              <option value="2026-11">November 2026</option>
             </select>
           </div>
 
@@ -850,9 +868,9 @@
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <div class="setting-row-left">
                 <span class="setting-label">Live Server Synchronization</span>
-                <span class="setting-sublabel" id="app-update-status-text">Version 2.2 • Auto-checks on open</span>
+                <span class="setting-sublabel" id="app-update-status-text">Version 2.8.0 • Auto-checks on open</span>
               </div>
-              <span class="hero-day-tag" id="app-version-badge" style="background: rgba(245, 158, 11, 0.18); color: var(--accent-gold-light); font-weight: 700;">v2.2</span>
+              <span class="hero-day-tag" id="app-version-badge" style="background: rgba(245, 158, 11, 0.18); color: var(--accent-gold-light); font-weight: 700;">v2.8.0</span>
             </div>
 
             <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
@@ -869,8 +887,8 @@
 
         <!-- SECTION 6: APP INFO -->
         <div style="text-align: center; color: var(--text-muted); font-size: 0.75rem; margin-top: 30px;">
-          <p><strong>Daily Devotions</strong> • <span style="color: var(--accent-gold); font-weight: 600;">v2.2</span></p>
-          <p>Daily Reading Plan with Scripture, S.O.A.P. Journal & Audio</p>
+          <p><strong>Daily Devotions</strong> • <span id="footer-app-version" style="color: var(--accent-gold); font-weight: 600;">v2.8.0</span></p>
+          <p>Daily Reading Plan with Scripture, S.O.A.P. Journal &amp; Reminders</p>
           <p style="margin-top: 4px;">Scriptures powered by HelloAO Bible API</p>
           <p style="margin-top: 2px;">Offline Responsive PWA • Render Ready</p>
         </div>
@@ -1506,6 +1524,9 @@
             <button class="btn-danger-action" id="btn-confirm-proceed" style="padding: 13px; font-size: 0.9rem; justify-content: center; font-weight: 700;">
               Yes, Proceed
             </button>
+            <button class="btn-danger-action" id="btn-confirm-secondary" style="display: none; padding: 12px; font-size: 0.88rem; justify-content: center; font-weight: 700; opacity: 0.92;">
+              Secondary Action
+            </button>
             <button class="btn-secondary-action" id="btn-confirm-cancel" style="padding: 12px; font-size: 0.9rem; justify-content: center;">
               Cancel
             </button>
@@ -1627,7 +1648,8 @@
           <div class="summary-month-bar">
             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);">Select Month:</span>
             <select class="month-selector-select" id="summary-month-select" style="padding: 6px 12px; font-size: 0.85rem;">
-              <option value="2026-12" selected>December 2026</option>
+              <option value="2027-01" selected>January 2027</option>
+              <option value="2026-12">December 2026</option>
               <option value="2026-11">November 2026</option>
             </select>
           </div>
@@ -1637,7 +1659,8 @@
             <!-- Header Banner -->
             <div class="summary-banner">
               <div class="summary-banner-badge">✨ MONTH IN REVIEW</div>
-              <h3 class="summary-banner-title" id="summary-banner-month-title">November 2026</h3>
+              <h3 class="summary-banner-title" id="summary-banner-month-title">January 2027</h3>
+              <div class="summary-banner-plan-subtitle" id="summary-banner-plan-subtitle"></div>
               <p class="summary-banner-desc">"Your word is a lamp to my feet and a light to my path." — Psalm 119:105</p>
             </div>
 
@@ -1671,6 +1694,7 @@
                 </div>
                 <div class="metric-value" id="summary-metric-sunday">0 / 4</div>
                 <div class="metric-label">Sunday Services Attended</div>
+                <div class="summary-special-events-note" id="summary-special-events-note" style="display: none;"></div>
               </div>
 
               <!-- Journal Reflections -->

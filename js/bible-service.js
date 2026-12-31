@@ -8,7 +8,7 @@ class BibleService {
   constructor() {
     this.apiBase = 'https://bible.helloao.org/api';
     this.scheduleRegistry = [];
-    this.activeMonthKey = window.devotionStore.getSetting('active_month_key', '2026-12');
+    this.activeMonthKey = window.devotionStore.getSetting('active_month_key', '2027-01');
     this.schedulesByMonth = new Map();
     this.schedule = null;
     this.rolodex = [];
@@ -234,15 +234,16 @@ class BibleService {
       console.warn(`Could not load schedule for ${monthKey}:`, e);
     }
 
-    // Fallback: load December 2026
+    // Fallback: load default registered month (or January 2027)
     if (!this.schedule) {
+      const fbKey = (this.scheduleRegistry && this.scheduleRegistry[0] && this.scheduleRegistry[0].key) || '2027-01';
       try {
-        const fb = await fetch('./data/schedules/2026-12.json');
+        const fb = await fetch(`./data/schedules/${fbKey}.json`);
         if (fb.ok) {
           this.schedule = await fb.json();
-          this.schedulesByMonth.set('2026-12', this.schedule);
-          this.activeMonthKey = '2026-12';
-          this.loadMonthVerses('2026-12');
+          this.schedulesByMonth.set(fbKey, this.schedule);
+          this.activeMonthKey = fbKey;
+          this.loadMonthVerses(fbKey);
         }
       } catch (err) {}
     }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-devotions-v44';
+const CACHE_NAME = 'daily-devotions-v45';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -85,9 +85,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For HTML page navigation requests: network first with cache fallback
-  // Ensures fresh index.html is loaded from live server whenever online, while offline still works seamlessly!
-  if (event.request.mode === 'navigate' || event.request.destination === 'document') {
+  // For HTML page navigation AND core app-shell JS/CSS/registry files:
+  // network-first with cache fallback prevents split-version mismatches across deploys.
+  const isCoreShellAsset =
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document' ||
+    (url.origin === self.location.origin && (
+      url.pathname.endsWith('.js') ||
+      url.pathname.endsWith('.css') ||
+      url.pathname.endsWith('/registry.json')
+    ));
+
+  if (isCoreShellAsset) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
@@ -100,13 +109,19 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          return caches.match(event.request).then((cached) => cached || caches.match('./index.html') || caches.match('./'));
+          return caches.match(event.request).then((cached) => {
+            if (cached) return cached;
+            if (event.request.mode === 'navigate' || event.request.destination === 'document') {
+              return caches.match('./index.html') || caches.match('./');
+            }
+            return new Response('', { status: 503, statusText: 'Offline' });
+          });
         })
     );
     return;
   }
 
-  // App shell assets: cache first, fallback to network
+  // Static heavy assets (verse bundles, icons, manifest): cache first, fallback to network
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
@@ -140,10 +155,12 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (let client of windowClients) {
-        if (client.url.includes('index.html') && 'focus' in client) {
-          return client.focus();
-        }
+      for (const client of windowClients) {
+        try {
+          if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
+            return client.focus();
+          }
+        } catch (e) {}
       }
       if (clients.openWindow) {
         return clients.openWindow('./');
