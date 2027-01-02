@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.8.0';
+  const APP_VERSION = '2.8.1';
 
   function getDefaultMonthKey() {
     if (window.bibleService && window.bibleService.activeMonthKey) {
@@ -5688,13 +5688,16 @@
     }
     if (el.btnConfirmSecondary) {
       if (secondaryAction && typeof secondaryAction.onClick === 'function') {
+        el.btnConfirmSecondary.hidden = false;
         el.btnConfirmSecondary.style.display = 'flex';
         el.btnConfirmSecondary.textContent = secondaryAction.label || 'More Options';
         el.btnConfirmSecondary.className = secondaryAction.isDanger === false ? 'btn-primary' : 'btn-danger-action';
         el.btnConfirmSecondary.style.cssText = 'display: flex; padding: 12px; font-size: 0.88rem; justify-content: center; font-weight: 700; width: 100%; opacity: 0.92;';
         confirmSecondaryCallback = secondaryAction.onClick;
       } else {
+        el.btnConfirmSecondary.hidden = true;
         el.btnConfirmSecondary.style.display = 'none';
+        el.btnConfirmSecondary.textContent = '';
         confirmSecondaryCallback = null;
       }
     }
@@ -5706,7 +5709,9 @@
     confirmCallback = null;
     confirmSecondaryCallback = null;
     if (el.btnConfirmSecondary) {
+      el.btnConfirmSecondary.hidden = true;
       el.btnConfirmSecondary.style.display = 'none';
+      el.btnConfirmSecondary.textContent = '';
     }
     if (el.modalConfirm) {
       el.modalConfirm.classList.remove('active');

@@ -113,7 +113,7 @@ def run_tests():
         return {
             footerVer,
             hasRemindersCopy: footerText.includes('Reminders') && !footerText.includes('Audio'),
-            hasV45: swText.includes("daily-devotions-v45"),
+            hasV45: swText.includes("daily-devotions-v46"),
             hasNetworkFirstCore: swText.includes("isCoreShell") && swText.includes("networkFirst") || (swText.includes(".js") && swText.includes("fetch(event.request)")),
             hasOriginMatch: swText.includes("self.location.origin"),
             htmlHasJan2027Option: htmlText.includes('value="2027-01"'),
@@ -123,9 +123,9 @@ def run_tests():
     })()
     """)
     print("T1:", json.dumps(t1, indent=2))
-    assert t1["footerVer"] == "v2.8.0", f"Expected v2.8.0, got {t1['footerVer']}"
+    assert t1["footerVer"] == "v2.8.1", f"Expected v2.8.1, got {t1['footerVer']}"
     assert t1["hasRemindersCopy"], "Footer copy should say Reminders and not Audio"
-    assert t1["hasV45"], "sw.js should use daily-devotions-v45"
+    assert t1["hasV45"], "sw.js should use daily-devotions-v46"
     assert t1["hasNetworkFirstCore"], "sw.js should use network-first for core shell"
     assert t1["hasOriginMatch"], "sw.js notificationclick should match self.location.origin"
     assert t1["htmlHasJan2027Option"], "index.html static fallback options should include 2027-01"
@@ -344,11 +344,11 @@ def run_tests():
         if (removeBtn) removeBtn.click();
         await new Promise(r => setTimeout(r, 200));
         const confirmModalActive = document.getElementById('modal-confirm').classList.contains('active');
-        // Click confirm button to actually delete
-        document.getElementById('btn-confirm-proceed')?.click();
-        await new Promise(r => setTimeout(r, 250));
-        window.confirm = origConfirm;
-        const remaining = await window.devotionStore.getHighlight(xssId);
+        const secBtn = document.getElementById('btn-confirm-secondary');
+        const secStyle = secBtn ? getComputedStyle(secBtn).display : null;
+        const secHidden = secBtn ? secBtn.hidden : null;
+        const secHeight = secBtn ? secBtn.getBoundingClientRect().height : null;
+        const secText = secBtn ? secBtn.textContent.trim() : null;
         return {
             leap2028,
             norm2027,
@@ -357,7 +357,10 @@ def run_tests():
             hadRemoveBtn: !!removeBtn,
             nativeConfirmCalled,
             confirmModalActive,
-            deletedAfterConfirm: !remaining
+            secStyle,
+            secHidden,
+            secHeight,
+            secText
         };
     })()
     """)
@@ -366,7 +369,19 @@ def run_tests():
     assert not t6["hasInjectedBoldTag"], "XSS HTML must NOT render as a real <b> DOM element"
     assert t6["hasEscapedLiteralText"], "Escaped literal text should appear in highlight card"
     assert t6["hadRemoveBtn"] and not t6["nativeConfirmCalled"] and t6["confirmModalActive"], "Highlight remove must use #modal-confirm"
-    assert t6["deletedAfterConfirm"], "Highlight should be deleted after clicking confirm"
+    assert t6["secStyle"] == "none" and t6["secHidden"] is True and t6["secHeight"] == 0 and t6["secText"] == "", f"Secondary button leaked on standard confirm modal: {t6}"
+    capture_screenshot(ws, "screenshot_v281_confirm_standard.png")
+
+    t6_del = evaluate(ws, """
+    (async () => {
+        document.getElementById('btn-confirm-proceed')?.click();
+        await new Promise(r => setTimeout(r, 250));
+        const remaining = await window.devotionStore.getHighlight('hl-test-xss-v280');
+        return { deletedAfterConfirm: !remaining };
+    })()
+    """)
+    print("T6 delete:", json.dumps(t6_del, indent=2))
+    assert t6_del["deletedAfterConfirm"], "Highlight should be deleted after clicking confirm"
 
     # =========================================================================
     # TEST 7 (Imp 5): Multi-day series secondary delete button
@@ -399,17 +414,36 @@ def run_tests():
         await new Promise(r => setTimeout(r, 200));
         const secBtn = document.getElementById('btn-confirm-secondary');
         const secVisible = secBtn && secBtn.style.display !== 'none';
+        const secComputed = secBtn ? getComputedStyle(secBtn).display : null;
+        const secHidden = secBtn ? secBtn.hidden : null;
+        const secHeight = secBtn ? secBtn.getBoundingClientRect().height : 0;
         const secText = secBtn ? secBtn.textContent.trim() : '';
-        secBtn.click();
-        await new Promise(r => setTimeout(r, 350));
-        const day1 = await window.devotionStore.getSpecialEvent('2027-01-20');
-        const day2 = await window.devotionStore.getSpecialEvent('2027-01-21');
-        return { secVisible, secText, bothDeleted: !day1 && !day2 };
+        return { secVisible, secComputed, secHidden, secHeight, secText };
     })()
     """)
     print("T7:", json.dumps(t7, indent=2))
-    assert t7["secVisible"] and "2 Days" in t7["secText"], f"Expected secondary series delete btn, got {t7}"
-    assert t7["bothDeleted"], "Clicking Delete Entire Series should delete both days"
+    assert t7["secVisible"] and t7["secComputed"] == "flex" and t7["secHidden"] is False and t7["secHeight"] > 0 and "2 Days" in t7["secText"], f"Expected visible secondary series delete btn, got {t7}"
+    capture_screenshot(ws, "screenshot_v281_confirm_series.png")
+
+    t7_del = evaluate(ws, """
+    (async () => {
+        document.getElementById('btn-confirm-secondary').click();
+        await new Promise(r => setTimeout(r, 350));
+        const day1 = await window.devotionStore.getSpecialEvent('2027-01-20');
+        const day2 = await window.devotionStore.getSpecialEvent('2027-01-21');
+        // Also verify #btn-delete-sunday-modal is hidden on a brand-new unsaved event
+        window.openSpecialEventModal('2027-02-14');
+        await new Promise(r => setTimeout(r, 200));
+        const delBtn = document.getElementById('btn-delete-sunday-modal');
+        const delBtnComputed = delBtn ? getComputedStyle(delBtn).display : null;
+        document.getElementById('btn-close-sunday-modal')?.click();
+        await new Promise(r => setTimeout(r, 150));
+        return { bothDeleted: !day1 && !day2, delBtnComputed };
+    })()
+    """)
+    print("T7 delete & unsaved modal:", json.dumps(t7_del, indent=2))
+    assert t7_del["bothDeleted"], "Clicking Delete Entire Series should delete both days"
+    assert t7_del["delBtnComputed"] == "none", f"Delete button should be hidden on unsaved event, got {t7_del['delBtnComputed']}"
 
     # =========================================================================
     # TEST 8 (Imp 6): Event Reminder Banner shows & opens event on click

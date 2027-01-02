@@ -2164,7 +2164,7 @@ html, body {
   font-weight: 700 !important;
   padding: 10px 16px !important;
   border-radius: var(--radius-md) !important;
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center !important;
   gap: 6px !important;
   cursor: pointer !important;
@@ -2175,6 +2175,12 @@ html, body {
   background: rgba(239, 68, 68, 0.25) !important;
   border-color: rgba(239, 68, 68, 0.65) !important;
   color: #ffffff !important;
+}
+
+.btn-danger-action[hidden],
+#btn-confirm-secondary[hidden],
+.hidden {
+  display: none !important;
 }
 
 #modal-confirm {
