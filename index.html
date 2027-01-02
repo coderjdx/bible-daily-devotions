@@ -887,7 +887,7 @@
 
         <!-- SECTION 6: APP INFO -->
         <div style="text-align: center; color: var(--text-muted); font-size: 0.75rem; margin-top: 30px;">
-          <p><strong>Daily Devotions</strong> • <span id="footer-app-version" style="color: var(--accent-gold); font-weight: 600;">v2.8.1</span></p>
+          <p><strong>Daily Devotions</strong> • <span id="footer-app-version" style="color: var(--accent-gold); font-weight: 600;">v2.8.2</span></p>
           <p>Daily Reading Plan with Scripture, S.O.A.P. Journal &amp; Reminders</p>
           <p style="margin-top: 4px;">Scriptures powered by HelloAO Bible API</p>
           <p style="margin-top: 2px;">Offline Responsive PWA • Render Ready</p>
@@ -1018,6 +1018,12 @@
           <!-- Dynamically populated full SOAP sections or standard note, plus attached image -->
         </div>
 
+        <div class="journal-panel-unmark-wrap" id="journal-panel-unmark-wrap" hidden style="display: none;">
+          <button type="button" class="btn-journal-unmark" id="btn-journal-panel-unmark" style="width: 100%; justify-content: center;">
+            <span>↩️</span> Mark Day as Incomplete to Edit
+          </button>
+        </div>
+
         <div class="journal-panel-actions">
           <button class="btn-primary" id="btn-journal-panel-goto" style="flex: 1; justify-content: center;">
             <span>📖</span> Go to Devotion
@@ -1078,7 +1084,13 @@
 
         <!-- Locked Notice Banner (shown when devotion completed) -->
         <div class="journal-locked-notice" id="journal-locked-notice" style="display: none;">
-          <span>🔒</span> <span><strong>Journal Locked:</strong> This day is marked as complete. To edit your reflections or change photos, tap <em>Mark as Incomplete</em> below.</span>
+          <div class="journal-locked-notice-row">
+            <span>🔒</span>
+            <span id="journal-locked-notice-text"><strong>Journal Locked:</strong> This day is marked as complete.</span>
+          </div>
+          <button type="button" class="btn-journal-unmark" id="btn-journal-modal-unmark" hidden style="display: none;">
+            <span>↩️</span> Mark Day as Incomplete
+          </button>
         </div>
 
         <!-- Standard Freeform Notes Container -->

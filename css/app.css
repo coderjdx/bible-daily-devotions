@@ -1029,17 +1029,54 @@ html, body {
 
 .journal-locked-notice {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-secondary);
   background: rgba(217, 119, 6, 0.08);
   border: 1px dashed rgba(217, 119, 6, 0.3);
-  padding: 8px 12px;
+  padding: 10px 12px;
   border-radius: var(--radius-md);
   margin-bottom: 12px;
   line-height: 1.45;
+}
+
+.journal-locked-notice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.btn-journal-unmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.2s ease;
+}
+
+.btn-journal-unmark:hover,
+.btn-journal-unmark:active {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(245, 158, 11, 0.7);
+  color: #fef3c7;
+}
+
+.btn-journal-unmark[hidden],
+.journal-panel-unmark-wrap[hidden] {
+  display: none !important;
 }
 
 .journal-locked .notes-textarea,
@@ -1999,6 +2036,13 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.journal-panel-unmark-wrap {
+  padding: 10px 20px 0 20px;
+  background: rgba(15, 23, 42, 0.85);
+  border-top: 1px solid var(--border-subtle);
+  box-sizing: border-box;
 }
 
 .journal-panel-actions,
@@ -3799,6 +3843,24 @@ input:checked + .slider:before {
 [data-theme="light"] .image-panel-header {
   background: #f8fafc;
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .journal-panel-unmark-wrap {
+  background: #f8fafc;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .btn-journal-unmark {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+[data-theme="light"] .btn-journal-unmark:hover,
+[data-theme="light"] .btn-journal-unmark:active {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(180, 83, 9, 0.65);
+  color: #78350f;
 }
 
 [data-theme="light"] .journal-panel-actions,

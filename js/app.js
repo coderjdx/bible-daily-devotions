@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.8.1';
+  const APP_VERSION = '2.8.2';
 
   function getDefaultMonthKey() {
     if (window.bibleService && window.bibleService.activeMonthKey) {
@@ -248,6 +248,8 @@
     el.notesSaveBadge = document.getElementById('notes-save-badge');
     el.journalLockBadge = document.getElementById('journal-lock-badge');
     el.journalLockedNotice = document.getElementById('journal-locked-notice');
+    el.journalLockedNoticeText = document.getElementById('journal-locked-notice-text');
+    el.btnJournalModalUnmark = document.getElementById('btn-journal-modal-unmark');
     el.devotionNotesHeaderText = document.getElementById('devotion-notes-header-text');
     el.btnToggleSoapDevotion = document.getElementById('btn-toggle-soap-devotion');
     el.notesStandardWrap = document.getElementById('notes-standard-wrap');
@@ -517,6 +519,8 @@
     el.journalPanelScripture = document.getElementById('journal-panel-scripture');
     el.journalPanelCompBadge = document.getElementById('journal-panel-comp-badge');
     el.journalPanelBody = document.getElementById('journal-panel-body');
+    el.journalPanelUnmarkWrap = document.getElementById('journal-panel-unmark-wrap');
+    el.btnJournalPanelUnmark = document.getElementById('btn-journal-panel-unmark');
     el.btnJournalPanelGoto = document.getElementById('btn-journal-panel-goto');
     el.btnJournalPanelDelete = document.getElementById('btn-journal-panel-delete');
 
@@ -2193,6 +2197,12 @@
     // Completion Button (Requirement 3)
     el.btnMarkComplete.addEventListener('click', handleMarkComplete);
     el.btnUnmarkComplete.addEventListener('click', handleUnmarkComplete);
+    if (el.btnJournalModalUnmark) {
+      el.btnJournalModalUnmark.addEventListener('click', () => {
+        if (getDayDateStr(state.currentDay) !== getRealTodayDateStr()) return;
+        handleUnmarkComplete();
+      });
+    }
 
     // Journal View Category Controls
     const journalCategoryBtns = [
@@ -3261,6 +3271,44 @@
       });
     }
 
+    if (el.btnJournalPanelUnmark) {
+      el.btnJournalPanelUnmark.addEventListener('click', (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (!activeJournalItem || !activeJournalItem.comp || activeJournalItem.dateStr !== getRealTodayDateStr() || (activeJournalItem.type && activeJournalItem.type !== 'devotion')) {
+          return;
+        }
+        const item = activeJournalItem;
+        const { dateObj } = parseDateParts(item.dateStr);
+        const dateText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        showConfirmModal(
+          `Mark Day ${item.day} as Incomplete?`,
+          `Are you sure you want to unmark your devotion for ${dateText} (Day ${item.day})? This will unlock your journal reflections for editing.`,
+          '↩️',
+          async () => {
+            await window.devotionStore.removeCompletion(item.dateStr);
+            showToast('Devotion marked as incomplete. Journal unlocked 🔓');
+            closeJournalEntryModal();
+            const targetMonth = item.dateStr ? item.dateStr.slice(0, 7) : null;
+            const avail = (window.bibleService && window.bibleService.getAvailableMonths()) || [];
+            if (targetMonth && targetMonth !== state.activeMonthKey && avail.some(m => m.key === targetMonth)) {
+              await switchActiveMonth(targetMonth, item.day);
+            } else {
+              state.currentDay = item.day;
+            }
+            switchView('devotion');
+            await renderDevotion(item.day);
+            await updateStatsDashboard();
+            openJournalSheet();
+          },
+          'Yes, Mark as Incomplete',
+          true
+        );
+      });
+    }
+
     if (el.btnJournalPanelDelete) {
       el.btnJournalPanelDelete.addEventListener('click', (e) => {
         if (e) {
@@ -3550,6 +3598,24 @@
 
     if (el.journalLockedNotice) {
       el.journalLockedNotice.style.display = isLocked ? 'flex' : 'none';
+    }
+
+    const isCurrentDay = getDayDateStr(state.currentDay) === getRealTodayDateStr();
+    if (el.journalLockedNoticeText) {
+      if (isCurrentDay) {
+        el.journalLockedNoticeText.innerHTML = '<strong>Journal Locked:</strong> Today is marked as complete. Tap <em>Mark Day as Incomplete</em> below to unlock and edit.';
+      } else {
+        el.journalLockedNoticeText.innerHTML = '<strong>Journal Locked:</strong> This day is marked as complete. To edit past reflections, tap <em>Mark as Incomplete</em> at the bottom of the devotion screen.';
+      }
+    }
+    if (el.btnJournalModalUnmark) {
+      if (isLocked && isCurrentDay) {
+        el.btnJournalModalUnmark.hidden = false;
+        el.btnJournalModalUnmark.style.display = 'inline-flex';
+      } else {
+        el.btnJournalModalUnmark.hidden = true;
+        el.btnJournalModalUnmark.style.display = 'none';
+      }
     }
 
     const inputs = [
@@ -4544,9 +4610,19 @@
       '↩️',
       async () => {
         await window.devotionStore.removeCompletion(dateStr);
+        setJournalLockState(false);
         showToast('Devotion marked as incomplete. Journal unlocked 🔓');
-        renderDevotion(state.currentDay);
+        await renderDevotion(state.currentDay);
         updateStatsDashboard();
+        if (el.modalDevotionJournal && el.modalDevotionJournal.classList.contains('active')) {
+          setTimeout(() => {
+            if (state.soapFormatEnabled && el.soapObservationInput) {
+              el.soapObservationInput.focus();
+            } else if (el.devotionNotesInput) {
+              el.devotionNotesInput.focus();
+            }
+          }, 100);
+        }
       },
       'Yes, Mark as Incomplete',
       true
@@ -5596,11 +5672,26 @@
       });
     });
 
+    if (el.journalPanelUnmarkWrap) {
+      const canUnmarkFromPanel = Boolean(item.comp) && item.dateStr === getRealTodayDateStr() && (!item.type || item.type === 'devotion');
+      if (canUnmarkFromPanel) {
+        el.journalPanelUnmarkWrap.hidden = false;
+        el.journalPanelUnmarkWrap.style.display = 'block';
+      } else {
+        el.journalPanelUnmarkWrap.hidden = true;
+        el.journalPanelUnmarkWrap.style.display = 'none';
+      }
+    }
+
     el.modalJournalEntry.classList.add('active');
   }
 
   function closeJournalEntryModal() {
     activeJournalItem = null;
+    if (el.journalPanelUnmarkWrap) {
+      el.journalPanelUnmarkWrap.hidden = true;
+      el.journalPanelUnmarkWrap.style.display = 'none';
+    }
     if (el.modalJournalEntry) {
       el.modalJournalEntry.classList.remove('active');
     }

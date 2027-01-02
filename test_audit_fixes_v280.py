@@ -113,7 +113,7 @@ def run_tests():
         return {
             footerVer,
             hasRemindersCopy: footerText.includes('Reminders') && !footerText.includes('Audio'),
-            hasV45: swText.includes("daily-devotions-v46"),
+            hasV45: swText.includes("daily-devotions-v47"),
             hasNetworkFirstCore: swText.includes("isCoreShell") && swText.includes("networkFirst") || (swText.includes(".js") && swText.includes("fetch(event.request)")),
             hasOriginMatch: swText.includes("self.location.origin"),
             htmlHasJan2027Option: htmlText.includes('value="2027-01"'),
@@ -123,9 +123,9 @@ def run_tests():
     })()
     """)
     print("T1:", json.dumps(t1, indent=2))
-    assert t1["footerVer"] == "v2.8.1", f"Expected v2.8.1, got {t1['footerVer']}"
+    assert t1["footerVer"] == "v2.8.2", f"Expected v2.8.2, got {t1['footerVer']}"
     assert t1["hasRemindersCopy"], "Footer copy should say Reminders and not Audio"
-    assert t1["hasV45"], "sw.js should use daily-devotions-v46"
+    assert t1["hasV45"], "sw.js should use daily-devotions-v47"
     assert t1["hasNetworkFirstCore"], "sw.js should use network-first for core shell"
     assert t1["hasOriginMatch"], "sw.js notificationclick should match self.location.origin"
     assert t1["htmlHasJan2027Option"], "index.html static fallback options should include 2027-01"
